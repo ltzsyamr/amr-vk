@@ -320,7 +320,7 @@
         if (text) { try { data = JSON.parse(text); } catch { data = text; } }
         if (!res.ok) {
           const msg = (data && (data.message || data.error)) || "";
-          if (res.status === 404 || res.status === 401 || /permission denied|does not exist|schema cache/i.test(msg)) {
+          if (res.status === 404 || res.status === 401 || /permission denied|relation .* does not exist|schema cache/i.test(msg)) {
             throw new Error("يلزم تشغيل كود SQL في Supabase SQL Editor لتفعيل الجداول والصلاحيات.");
           }
           throw new Error(msg || "تعذر إتمام الطلب من قاعدة البيانات.");
@@ -338,7 +338,12 @@
         let offset = 0;
         const sep = path.includes("?") ? "&" : "?";
         const hasOrder = /(?:^|[?&])order=/.test(path);
-        const orderedPath = hasOrder ? path : path + sep + "order=id.asc";
+        const defaultOrder = path.startsWith("/app_sessions")
+          ? "token.asc"
+          : path.startsWith("/daily_archive_folders")
+            ? "archive_date.asc"
+            : "id.asc";
+        const orderedPath = hasOrder ? path : path + sep + "order=" + defaultOrder;
         while (true) {
           const rows = await sb(orderedPath, {
             headers: {
@@ -442,7 +447,7 @@
       }
 
       async function getResetCutoffs() {
-        const rows = await sbAll("/app_sessions?role=in.(reset_cutoff,reset_cutoff_global)&select=role,primary_employee_id,created_at&order=created_at.asc,id.asc");
+        const rows = await sbAll("/app_sessions?role=in.(reset_cutoff,reset_cutoff_global)&select=role,primary_employee_id,created_at&order=created_at.asc,token.asc");
         let globalCutoff = null;
         const employeeCutoffs = new Map();
         for (const row of rows || []) {
