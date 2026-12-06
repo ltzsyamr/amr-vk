@@ -327,6 +327,16 @@
       box-shadow: 0 14px 30px -6px rgba(251, 191, 36, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       transform: translateY(-1px);
     }
+    .btn-glow-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      border: 1px solid rgba(167, 243, 208, 0.65);
+      box-shadow: 0 10px 26px -6px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-glow-emerald:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399 0%, #6ee7b7 100%);
+      box-shadow: 0 14px 30px -6px rgba(52, 211, 153, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
+    }
     .btn-glass-ghost {
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(9, 14, 28, 0.9) 100%);
       border: 1px solid rgba(148, 163, 184, 0.2);
@@ -384,8 +394,10 @@
   <script>
     (function () {
       const REST_BASE = "https://qspxdvsxtxdzxrdbwuzt.supabase.co/rest/v1";
+      const FUNCTIONS_URL = "https://qspxdvsxtxdzxrdbwuzt.supabase.co/functions/v1/emp-gateway";
       const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzcHhkdnN4dHhkenhyZGJ3dXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2Mjc1MDgsImV4cCI6MjExMTIwMzUwOH0.2zeMijmGpIVtmCq-5OBdF2FeMTbXrtx3QhH1MAYW67s";
       const STORAGE_KEY = "emp_portal_permanent_session_v2";
+      const GATEWAY_TOKEN_KEY = "emp_portal_gateway_token_v1";
       const memoryFallback = {};
 
       function readCookieBackup(k) {
@@ -425,11 +437,9 @@
         uploadText: "",
         uploadSubmitting: false,
         uploadFeedback: null,
-        newEmpUser: "",
-        newEmpPass: "",
-        newEmpName: "",
-        createEmpSubmitting: false,
         adminTab: "accounts",
+        statsSection: "users",
+        settingsSection: "employees",
         primaryTab: "accounts",
         subTab: "accounts",
         adminEmployees: [],
@@ -474,6 +484,39 @@
         msgSending: false,
         msgNotice: null,
         isOnline: typeof navigator !== "undefined" ? navigator.onLine : true,
+        gatewayToken: safeGetItem(GATEWAY_TOKEN_KEY) || "",
+        marketStatus: null,
+        marketLoaded: false,
+        marketEdgeMissing: false,
+        marketNeedsUnlock: false,
+        marketUnlockPass: "",
+        marketUnlockBusy: false,
+        marketEditingKeys: false,
+        marketShowBaseEditor: false,
+        marketApiBaseInput: "",
+        marketShowBase: false,
+        marketApiKeyInput: "",
+        marketShowKey: false,
+        marketPriceInput: "15",
+        marketOriginInput: "auto",
+        marketOriginOpen: false,
+        marketAutoUpload: true,
+        marketIncludePausedManual: false,
+        marketTogglingAuto: false,
+        marketTogglingManualHold: false,
+        marketSavingKeys: false,
+        marketSavingSettings: false,
+        marketTesting: false,
+        marketSyncing: false,
+        marketConfirmClear: false,
+        marketNotice: null,
+        marketTestInfo: null,
+        marketSyncResult: null,
+        arRefreshing: false,
+        arSyncing: false,
+        arRetryingErrors: false,
+        arLiveStats: null,
+        arStatsNotice: null,
       };
 
       function loadStoredSession() {
@@ -520,6 +563,9 @@
             signal: controller ? controller.signal : undefined,
             body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
           });
+          if (!state.isOnline) {
+            state.isOnline = true;
+          }
         } catch (err) {
           if (err && err.name === "AbortError") {
             throw new Error("انتهت مهلة الاتصال بقاعدة البيانات، يرجى المحاولة مرة أخرى.");
@@ -543,6 +589,82 @@
 
       async function sbRpc(fn, args = {}) {
         return sb("/rpc/" + fn, { method: "POST", body: args });
+      }
+
+      async function callGateway(action, payload = {}, opts = {}) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutMs = opts.timeoutMs || 25000;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        let res;
+        try {
+          res = await fetch(FUNCTIONS_URL, {
+            method: "POST",
+            mode: "cors",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": ANON_KEY,
+              "Authorization": "Bearer " + ANON_KEY,
+              ...(state.session && state.session.token ? { "x-session-token": state.session.token } : {}),
+              ...(state.gatewayToken ? { "x-gateway-token": state.gatewayToken } : {}),
+            },
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({ action, ...payload }),
+          });
+          if (!state.isOnline) {
+            state.isOnline = true;
+          }
+        } catch (err) {
+          const e = new Error(err && err.name === "AbortError" ? "انتهت مهلة الاتصال ببوابة AR." : "تعذر الوصول إلى بوابة AR (emp-gateway).");
+          e.edgeNotDeployed = true;
+          throw e;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+        const text = await res.text();
+        let data = null;
+        if (text) { try { data = JSON.parse(text); } catch { data = { error: text }; } }
+        if (!res.ok) {
+          const msg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
+          const e = new Error(msg);
+          if (res.status === 404 || /function .* not found|NOT_FOUND/i.test(msg)) e.edgeNotDeployed = true;
+          if (res.status === 403) e.needsUnlock = true;
+          throw e;
+        }
+        return data || {};
+      }
+
+      function applyMarketStatusToState(m) {
+        state.marketStatus = m || null;
+        state.marketLoaded = true;
+        if (m) {
+          const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+          if (!activeEl || activeEl.id !== "market-price-input") {
+            state.marketPriceInput = String(Math.max(10, Math.floor(Number(m.price) || 15)));
+          }
+          state.marketOriginInput = m.origin || "auto";
+          state.marketAutoUpload = Boolean(m.autoUpload);
+          state.marketIncludePausedManual = Boolean(m.includePausedManual);
+          if (m.lastSyncSummary) state.marketSyncResult = m.lastSyncSummary;
+        }
+      }
+
+      async function loadMarketStatus(silent = false) {
+        if (!state.session || state.session.user.role !== "admin") return;
+        try {
+          const res = await callGateway("market_settings_get", {}, { timeoutMs: 12000 });
+          state.marketEdgeMissing = false;
+          state.marketNeedsUnlock = false;
+          applyMarketStatusToState(res.market);
+        } catch (err) {
+          state.marketLoaded = true;
+          if (err && err.edgeNotDeployed) {
+            state.marketEdgeMissing = true;
+          } else if (err && err.needsUnlock) {
+            state.marketNeedsUnlock = true;
+          } else if (!silent) {
+            state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر تحميل إعدادات AR." };
+          }
+        }
       }
 
       async function sbAll(path) {
@@ -687,6 +809,7 @@
           status: "active",
           is_new: true,
           archive_date: today,
+          market_status: "none",
         }));
         for (let i = 0; i < payload.length; i += 150) {
           try {
@@ -736,6 +859,16 @@
           }
         }
 
+        // Trigger immediate non-blocking auto-upload to market & 1–10s rapid error check when upload batches were sent
+        callGateway("market_dispatch_pending", {}, { timeoutMs: 25000 })
+          .then((res) => {
+            if (res && Array.isArray(res.uploadIds) && res.uploadIds.length > 0) {
+              setTimeout(() => { callGateway("market_poll_pending").catch(() => {}); }, 6500);
+              setTimeout(() => { callGateway("market_poll_pending").catch(() => {}); }, 16000);
+            }
+          })
+          .catch(() => {});
+
         return { insertedCount: items.length };
       }
 
@@ -784,6 +917,15 @@
 
           const isAdmin = await sbRpc("verify_admin_credentials", { p_username: username, p_password: password });
           if (isAdmin === true) {
+            try {
+              const gwRes = await callGateway("admin_gateway_unlock", { username, password }, { timeoutMs: 8000 });
+              if (gwRes && gwRes.gatewayToken) {
+                state.gatewayToken = gwRes.gatewayToken;
+                safeSetItem(GATEWAY_TOKEN_KEY, gwRes.gatewayToken);
+                state.marketNeedsUnlock = false;
+                state.marketEdgeMissing = false;
+              }
+            } catch {}
             return {
               token: "direct_admin_" + Date.now(),
               user: { role: "admin", id: "admin", username, displayName: "المشرف العام" },
@@ -1084,13 +1226,14 @@
             const ts = b.deducted_at || b.created_at;
             return !cutoff || ts > cutoff;
           });
-          const subCount = new Map(), subBanned = new Map(), pActive = new Map(), pNew = new Map();
+          const subCount = new Map(), subBanned = new Map(), pActive = new Map(), pBanned = new Map(), pNew = new Map();
           for (const a of filteredAccounts) {
             pActive.set(a.primary_employee_id, (pActive.get(a.primary_employee_id) || 0) + 1);
             if (a.is_new) pNew.set(a.primary_employee_id, (pNew.get(a.primary_employee_id) || 0) + 1);
             if (a.sub_employee_id) subCount.set(a.sub_employee_id, (subCount.get(a.sub_employee_id) || 0) + 1);
           }
           for (const b of filteredBanned) {
+            pBanned.set(b.primary_employee_id, (pBanned.get(b.primary_employee_id) || 0) + 1);
             if (b.sub_employee_id) subBanned.set(b.sub_employee_id, (subBanned.get(b.sub_employee_id) || 0) + 1);
           }
           return {
@@ -1104,6 +1247,7 @@
                 needsName: !p.display_name,
                 manualAdjustment: p.manual_adjustment || 0,
                 totalBalance: (pActive.get(p.id) || 0) + (p.manual_adjustment || 0) + subManualSum,
+                bannedCount: pBanned.get(p.id) || 0,
                 newCount: pNew.get(p.id) || 0,
                 delegationCodes: (codes || []).filter((c) => c.primary_employee_id === p.id).map((c) => ({ id: c.id, code: c.code })),
                 subEmployees: empSubsRaw.map((s) => ({
@@ -1826,6 +1970,10 @@
           messagesList: state.messagesList,
           unreadMessagesCount: state.unreadMessagesCount,
           freshMessageIds: state.freshMessageIds,
+          marketStatus: state.marketStatus,
+          marketLoaded: state.marketLoaded,
+          marketEdgeMissing: state.marketEdgeMissing,
+          marketNeedsUnlock: state.marketNeedsUnlock,
           error: state.error,
         });
       }
@@ -1844,6 +1992,7 @@
               callEdge("admin_employees"),
               callEdge("admin_archive"),
               callEdge("get_stats").catch(() => ({ batches: [] })),
+              loadMarketStatus(true).catch(() => {}),
             ]);
             state.adminEmployees = empRes.employees || [];
             state.adminBannedCount = typeof empRes.bannedCount === "number" ? empRes.bannedCount : 0;
@@ -1985,12 +2134,13 @@
         `;
       }
 
-      function renderEmployeeHeader(titleOrHtml, maxW = "max-w-3xl", isRawHtml = false) {
+      function renderEmployeeHeader(titleOrHtml, maxW = "max-w-3xl", isRawHtml = false, extraActionsHtml = "") {
         return `
           <header class="header-glass sticky top-0 z-30">
             <div class="${maxW} mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
               ${isRawHtml ? titleOrHtml : `<div class="flex items-center gap-2.5 min-w-0">${renderWolfEmblem("w-9 h-9 shrink-0")}<h1 class="font-display text-base sm:text-lg font-bold text-white truncate">${esc(titleOrHtml)}</h1></div>`}
               <div class="flex items-center gap-2 shrink-0">
+                ${extraActionsHtml}
                 <button type="button" data-action="refresh" ${state.loading ? "disabled" : ""} class="rounded-xl btn-glass-ghost px-3 py-2 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-60 cursor-pointer">${state.loading ? "..." : "تحديث"}</button>
                 <button type="button" data-action="logout" class="rounded-xl btn-glass-ghost px-3 py-2 text-xs font-medium text-slate-300 hover:border-red-500/45 hover:text-red-300 cursor-pointer whitespace-nowrap">خروج</button>
               </div>
@@ -2275,6 +2425,247 @@
         `;
       }
 
+      const MARKET_ORIGIN_OPTIONS = [
+        { value: "auto", label: "التسجيل التلقائي", hint: "auto" },
+        { value: "personal", label: "خاص", hint: "personal" },
+        { value: "brute", label: "بروتوس", hint: "brute" },
+        { value: "retrieve", label: "تراجع", hint: "retrieve" },
+        { value: "stealer", label: "سجلات", hint: "stealer" },
+        { value: "fishing", label: "التصيد الاحتيالي", hint: "fishing" },
+        { value: "trash", label: "نفاية", hint: "trash" },
+      ];
+
+      function renderMarketTab() {
+        const m = state.marketStatus;
+        const hasSavedKey = Boolean(m && (m.hasKey || m.hasPublishKey || m.hasCheckKey));
+        const hasSavedBase = Boolean(m && m.apiConfigured);
+        const maskedKey = (m && (m.keyMask || m.publishKeyMask || m.checkKeyMask)) || "—";
+        const maskedBase = (m && m.apiBaseMask) || "https://••••";
+        const showKeyForm = !hasSavedKey || state.marketEditingKeys;
+        const selectedOrigin = MARKET_ORIGIN_OPTIONS.find((o) => o.value === state.marketOriginInput) || MARKET_ORIGIN_OPTIONS[0];
+        const syncRes = state.marketSyncResult || (m && m.lastSyncSummary) || null;
+        const testInfo = state.marketTestInfo;
+        const errCount = (m && m.counts && m.counts.error) || 0;
+
+        return `
+          <section class="space-y-4 anim-glass">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/35 flex items-center justify-center text-blue-300 shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></svg>
+                </div>
+                <div>
+                  <h2 class="font-display text-lg sm:text-xl font-bold text-white">إعدادات AR</h2>
+                  <p class="text-[11px] text-slate-400">رفع خطوط تلقائي + خصم المعطّل والمحذوف بعد 10 دقائق</p>
+                </div>
+              </div>
+              ${hasSavedKey ? `
+                <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 ${state.marketAutoUpload ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-300" : "border-amber-500/35 bg-amber-950/35 text-amber-300"}">
+                  ${state.marketAutoUpload
+                    ? `<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                    : `<svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>`}
+                  <span>${state.marketAutoUpload ? "مفعّل" : "متوقف يدوياً"}</span>
+                </span>
+              ` : ""}
+            </div>
+
+            ${state.marketEdgeMissing ? `
+              <div class="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 sm:p-5 space-y-3 text-xs text-amber-100">
+                <p class="font-bold text-amber-300 text-sm">بوابة AR غير مفعّلة في Supabase بعد</p>
+                <p class="text-amber-100/85 leading-relaxed">لتشغيل الربط من هذا الملف الواحد بشكل آمن دون كشف المفاتيح: نفّذ ملف <span class="font-mono text-amber-200" dir="ltr">setup.sql</span> المحدّث في SQL Editor، ثم ارفع دالة <span class="font-mono text-amber-200" dir="ltr">emp-gateway</span> داخل Edge Functions في Supabase.</p>
+                <button type="button" data-action="market-retry-edge" class="rounded-xl btn-shimmer btn-glow-blue px-4 py-2 text-xs font-bold text-white cursor-pointer whitespace-nowrap shrink-0">إعادة الفحص الآن</button>
+              </div>
+            ` : state.marketNeedsUnlock ? `
+              <form id="market-unlock-form" class="rounded-2xl border border-blue-500/35 glass-surface p-5 space-y-4">
+                <h3 class="font-display text-base font-bold text-white">تأكيد كلمة مرور الأدمن لتفعيل بوابة AR</h3>
+                <p class="text-xs text-slate-400">لأمان مفاتيح الربط في الملف المستقل، أدخل كلمة مرور المشرف العام مرة واحدة لتوثيق الجلسة مع البوابة.</p>
+                <input id="market-unlock-pass" type="password" dir="ltr" value="${esc(state.marketUnlockPass)}" required placeholder="كلمة مرور الأدمن" class="w-full min-h-[44px] rounded-xl app-input px-4 py-2.5 text-sm text-slate-100 text-left" />
+                ${state.marketNotice ? `<div class="rounded-xl border border-red-500/35 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200">${esc(state.marketNotice.text)}</div>` : ""}
+                <div class="flex justify-end">
+                  <button type="submit" ${state.marketUnlockBusy ? "disabled" : ""} class="rounded-xl btn-shimmer btn-glow-blue px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer">${state.marketUnlockBusy ? "جارٍ التفعيل..." : "تفعيل البوابة"}</button>
+                </div>
+              </form>
+            ` : `
+              ${m && m.needsMigration ? `
+                <div class="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 space-y-2 text-xs text-amber-100">
+                  <p class="font-bold text-amber-300">يلزم تشغيل كود SQL المحدّث في Supabase لتفعيل ربط AR</p>
+                  <p class="text-amber-200/80 leading-relaxed">افتح ملف setup.sql المحدّث ونفّذه داخل Supabase SQL Editor ثم أعد المحاولة. لن تتأثر أي بيانات حالية.</p>
+                </div>
+              ` : ""}
+
+              ${state.marketNotice ? `
+                <div class="rounded-xl border px-3.5 py-2.5 text-xs font-medium ${state.marketNotice.type === "ok" ? "border-emerald-500/35 bg-emerald-950/30 text-emerald-200" : "border-red-500/35 bg-red-950/35 text-red-200"}">${esc(state.marketNotice.text)}</div>
+              ` : ""}
+
+              <div class="rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${state.marketAutoUpload ? "border-emerald-500/35 bg-emerald-950/20" : "border-amber-500/40 bg-amber-950/25"}">
+                <div class="space-y-0.5">
+                  <p class="font-display text-sm sm:text-base font-bold text-white">${state.marketAutoUpload ? "الرفع التلقائي إلى AR يعمل الآن" : "الرفع التلقائي متوقف (الوضع اليدوي)"}</p>
+                  <p class="text-xs text-slate-300/85">${state.marketAutoUpload ? "أي حساب يرفعه الموظف يُرسل فوراً إلى AR عبر السحابة." : "الحسابات المرفوعة الآن تبقى في الانتظار اليدوي دون رفع تلقائي."}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" data-action="market-toggle-manual-hold" ${state.marketTogglingManualHold || !hasSavedKey ? "disabled" : ""} title="${state.marketIncludePausedManual ? "شغّال (أزرق): يرفع حسابات الانتظار اليدوي مباشرة" : "مغلق (أحمر): تبقى الحسابات المرفوعة أثناء التوقف يدوية"}" class="inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-all disabled:opacity-50 ${state.marketIncludePausedManual ? "border-blue-400/70 bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_16px_rgba(37,99,235,0.45)]" : "border-red-400/60 bg-red-600/90 hover:bg-red-500 text-white shadow-[0_0_14px_rgba(239,68,68,0.35)]"}">
+                    <span class="w-2 h-2 rounded-full ${state.marketIncludePausedManual ? "bg-sky-200 animate-pulse" : "bg-red-200"}"></span>
+                    <span>${state.marketTogglingManualHold ? "جارٍ التنفيذ..." : state.marketIncludePausedManual ? "الانتظار اليدوي: شغّال" : "الانتظار اليدوي: مغلق"}</span>
+                    ${(m && m.counts && (m.counts.manualHold || 0) > 0) ? `<span class="rounded-md bg-black/25 px-1.5 py-0.5 font-display tabular-nums text-[11px] font-extrabold">${m.counts.manualHold}</span>` : ""}
+                  </button>
+                  <button type="button" data-action="market-toggle-auto" ${state.marketTogglingAuto ? "disabled" : ""} class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 ${state.marketAutoUpload ? "btn-glow-amber text-slate-950" : "btn-shimmer btn-glow-emerald text-slate-950"}">
+                    ${state.marketAutoUpload
+                      ? `<span>${state.marketTogglingAuto ? "جارٍ الإيقاف..." : "إيقاف الرفع التلقائي"}</span>`
+                      : `<span>${state.marketTogglingAuto ? "جارٍ التشغيل..." : "تشغيل الرفع التلقائي"}</span>`}
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-700/55 glass-surface p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display text-sm sm:text-base font-bold text-white">الكود المدمج (الرفع والفحص والخصم)</h3>
+                  ${hasSavedKey && !showKeyForm ? `<button type="button" data-action="market-edit-keys" class="rounded-xl btn-glass-ghost px-3 py-1.5 text-xs font-semibold text-blue-300 hover:text-white cursor-pointer whitespace-nowrap shrink-0">تعديل</button>` : ""}
+                </div>
+
+                ${showKeyForm ? `
+                  <form id="market-keys-form" class="space-y-3">
+                    <div class="space-y-1.5">
+                      <label class="block text-xs font-semibold text-slate-300">${hasSavedKey ? "الكود المدمج الجديد (اتركه فارغاً لإبقاء المحفوظ)" : "ألصق الكود المدمج هنا (مفتاح واحد للرفع وجلب الحسابات والخصم)"}</label>
+                      <div class="relative">
+                        <input id="market-api-key-input" type="${state.marketShowKey ? "text" : "password"}" dir="ltr" autocomplete="off" value="${esc(state.marketApiKeyInput)}" placeholder="${hasSavedKey ? "محفوظ — ألصق كوداً جديداً فقط للتغيير" : "ألصق الكود المدمج هنا"}" class="w-full min-h-[44px] rounded-xl app-input pl-14 pr-3.5 py-2.5 font-mono text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 text-left" />
+                        <button type="button" data-action="market-toggle-show-key" class="absolute left-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] text-slate-400 hover:text-white cursor-pointer">${state.marketShowKey ? "إخفاء" : "إظهار"}</button>
+                      </div>
+                    </div>
+
+                    ${state.marketShowBaseEditor ? `
+                      <div class="space-y-1.5 pt-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <label class="block text-xs font-semibold text-slate-300">رابط موقع جديد (اختياري)</label>
+                          <button type="button" data-action="market-hide-base-editor" class="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer">إلغاء تغيير الموقع</button>
+                        </div>
+                        <div class="relative">
+                          <input id="market-api-base-input" type="${state.marketShowBase ? "text" : "password"}" dir="ltr" autocomplete="off" value="${esc(state.marketApiBaseInput)}" placeholder="https://..." class="w-full min-h-[44px] rounded-xl app-input pl-14 pr-3.5 py-2.5 font-mono text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 text-left" />
+                          <button type="button" data-action="market-toggle-show-base" class="absolute left-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] text-slate-400 hover:text-white cursor-pointer">${state.marketShowBase ? "إخفاء" : "إظهار"}</button>
+                        </div>
+                      </div>
+                    ` : `
+                      <button type="button" data-action="market-show-base-editor" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-blue-300 cursor-pointer">
+                        <span>تغيير رابط الموقع (إذا أردت وضع موقع جديد)</span>
+                      </button>
+                    `}
+
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      ${hasSavedKey ? `<button type="button" data-action="market-cancel-keys" class="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 cursor-pointer">إلغاء</button>` : ""}
+                      <button type="submit" ${state.marketSavingKeys ? "disabled" : ""} class="rounded-xl btn-shimmer btn-glow-blue px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">${state.marketSavingKeys ? "جارٍ الحفظ..." : "حفظ الكود المدمج"}</button>
+                    </div>
+                  </form>
+                ` : `
+                  <div class="space-y-3">
+                    <div class="rounded-xl border border-emerald-500/25 bg-emerald-950/20 px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                      <div>
+                        <p class="text-xs sm:text-sm font-bold text-emerald-200">تم حفظ الكود المدمج بأمان${m && m.sellerUsername ? ` · ${esc(m.sellerUsername)}` : ""}</p>
+                        <p class="text-[11px] font-mono text-slate-400 mt-0.5" dir="ltr">${hasSavedBase ? `${esc(maskedBase)} · ` : ""}Token: ${esc(maskedKey)}</p>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-action="market-test" ${state.marketTesting ? "disabled" : ""} class="rounded-xl bg-blue-600/20 border border-blue-500/40 px-3 py-2 text-xs font-bold text-blue-200 hover:bg-blue-600 hover:text-white cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0">${state.marketTesting ? "جارٍ الفحص..." : "فحص الاتصال"}</button>
+                        ${!state.marketConfirmClear ? `
+                          <button type="button" data-action="market-confirm-clear" class="rounded-xl px-2.5 py-2 text-xs text-red-300 hover:bg-red-950/40 cursor-pointer">حذف</button>
+                        ` : `
+                          <button type="button" data-action="market-clear-keys" ${state.marketSavingKeys ? "disabled" : ""} class="rounded-xl bg-red-600 px-2.5 py-1.5 text-[11px] font-bold text-white cursor-pointer whitespace-nowrap shrink-0">تأكيد المسح</button>
+                        `}
+                      </div>
+                    </div>
+
+                    ${testInfo ? `
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl border border-slate-800/80 bg-[#060B18]/80 px-3 py-2">
+                          <p class="text-[10px] text-slate-400">الحساب المرتبط</p>
+                          <p class="text-xs font-bold text-white truncate mt-0.5">${esc(testInfo.username)}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-800/80 bg-[#060B18]/80 px-3 py-2">
+                          <p class="text-[10px] text-slate-400">النشط في AR</p>
+                          <p class="text-xs font-bold text-blue-300 tabular-nums mt-0.5">${testInfo.activeAccountsCount}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-800/80 bg-[#060B18]/80 px-3 py-2">
+                          <p class="text-[10px] text-slate-400">بروكسيات حسابك</p>
+                          <p class="text-xs font-bold text-sky-300 tabular-nums mt-0.5 truncate">${testInfo.proxyCount !== null ? testInfo.proxyCount : testInfo.proxyPermissionDenied ? "غير مفعّل في المفتاح" : "غير متوفر"}</p>
+                        </div>
+                      </div>
+                    ` : ""}
+                  </div>
+                `}
+              </div>
+
+              ${m && m.cronUrl ? `
+                <div class="rounded-2xl border border-blue-500/30 glass-surface p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs sm:text-sm font-bold text-white">رابط التذكير</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">انسخ رابط التذكير وضعه في موقع المنبّه ليعمل الفحص والخصم كل 10 دقائق تلقائياً حتى والإنترنت مغلق.</p>
+                  </div>
+                  <button type="button" data-action="copy-cron-url" class="rounded-xl btn-glass-ghost px-4 py-2 text-xs font-bold text-blue-300 hover:text-white cursor-pointer whitespace-nowrap shrink-0">نسخ رابط التذكير</button>
+                </div>
+              ` : ""}
+
+              <form id="market-settings-form" class="rounded-2xl border border-blue-500/30 glass-surface p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display text-sm sm:text-base font-bold text-white">قيمة الرفع ونوع الحساب</h3>
+                  <span class="font-display tabular-nums text-xs font-bold text-blue-300">القيمة الحالية: ${m ? m.price : (parseInt(state.marketPriceInput, 10) || 15)}</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-300">قيمة الرفع (أدنى حد 10)</label>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-action="market-price-minus" class="w-11 h-11 rounded-xl btn-glass-ghost flex items-center justify-center text-lg font-bold text-slate-200 hover:text-white cursor-pointer shrink-0">-</button>
+                      <input id="market-price-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" value="${esc(String(state.marketPriceInput ?? ""))}" class="flex-1 min-h-[44px] rounded-xl app-input px-3 py-2 font-display tabular-nums text-lg font-extrabold text-center text-blue-300" />
+                      <button type="button" data-action="market-price-plus" class="w-11 h-11 rounded-xl btn-glass-ghost flex items-center justify-center text-lg font-bold text-slate-200 hover:text-white cursor-pointer shrink-0">+</button>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5 relative">
+                    <label class="block text-xs font-semibold text-slate-300">الأصل (نوع الحساب)</label>
+                    <button type="button" data-action="market-toggle-origin" class="w-full min-h-[44px] rounded-xl app-input px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-slate-100 cursor-pointer">
+                      <span>${esc(selectedOrigin.label)}</span>
+                      <svg class="w-4 h-4 text-slate-400 transition-transform ${state.marketOriginOpen ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    ${state.marketOriginOpen ? `
+                      <div class="anim-dropdown absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-slate-700/80 bg-[#060B18]/95 shadow-2xl p-1.5 space-y-1">
+                        ${MARKET_ORIGIN_OPTIONS.map((opt) => `
+                          <button type="button" data-action="market-select-origin" data-origin="${opt.value}" class="w-full rounded-lg px-3 py-2 text-right text-xs font-semibold flex items-center justify-between cursor-pointer ${state.marketOriginInput === opt.value ? "bg-blue-600/25 text-blue-200 border border-blue-500/35" : "text-slate-300 hover:bg-slate-800/70"}">
+                            <span>${esc(opt.label)}</span>
+                            <span class="font-mono text-[10px] text-slate-500">${opt.hint}</span>
+                          </button>
+                        `).join("")}
+                      </div>
+                    ` : ""}
+                  </div>
+                </div>
+
+                <p class="text-[11px] text-slate-400 leading-relaxed">الرفع ثابت بصيغة خطوط فقط دون ملصق، وبخيار (لا) لإعادة البيع والخدمات، عبر بروكسياتك في AR. تغيير القيمة هنا يطبّق على الحسابات الجديدة فقط.</p>
+
+                <div class="flex justify-end pt-1">
+                  <button type="submit" ${state.marketSavingSettings ? "disabled" : ""} class="w-full sm:w-auto rounded-xl btn-shimmer btn-glow-blue px-6 py-2.5 text-xs sm:text-sm font-bold text-white disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">${state.marketSavingSettings ? "جارٍ الحفظ..." : "حفظ الإعدادات"}</button>
+                </div>
+              </form>
+
+              <div class="rounded-2xl border border-slate-700/55 glass-surface p-4 sm:p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display text-sm sm:text-base font-bold text-white">متابعة عمليات AR</h3>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${errCount > 0 ? `
+                      <button type="button" data-action="ar-retry-errors" ${state.arRetryingErrors || !hasSavedKey ? "disabled" : ""} class="rounded-xl border border-amber-500/45 bg-amber-950/35 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500 hover:text-slate-950 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">${state.arRetryingErrors ? "جارٍ الإرسال..." : `إعادة رفع أخطاء البروكسي (${errCount})`}</button>
+                    ` : ""}
+                    <button type="button" data-action="market-sync-now" ${state.marketSyncing || !hasSavedKey ? "disabled" : ""} class="rounded-xl btn-shimmer btn-glow-emerald px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">${state.marketSyncing ? "جارٍ الفحص..." : "مزامنة وفحص الآن"}</button>
+                  </div>
+                </div>
+
+                ${syncRes ? `
+                  <div class="rounded-xl border border-slate-800/80 bg-[#050914]/80 px-3.5 py-2.5 text-[11px] sm:text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+                    <span>آخر فحص: مقبول ${syncRes.completedCount || 0} · خصم فحص ${syncRes.failedDeductedCount || 0} · خصم محذوف ${syncRes.futureDeductedCount || 0}</span>
+                    ${(syncRes.dispatchedCount || 0) > 0 ? `<span class="text-blue-300 font-semibold">أُرسل: ${syncRes.dispatchedCount}</span>` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            `}
+          </section>
+        `;
+      }
+
       function renderAdmin() {
         const emps = state.adminEmployees || [];
         const bannedCount = state.adminBannedCount || 0;
@@ -2343,6 +2734,8 @@
                       <div class="flex items-baseline gap-2 rounded-xl border border-blue-500/25 bg-[#050914]/85 px-3.5 py-1.5">
                         <span class="text-xs text-slate-400">عدد الحسابات</span>
                         <strong class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400">${e.totalBalance}</strong>
+                        <span class="text-slate-600 font-bold" aria-hidden="true">/</span>
+                        <strong class="font-display tabular-nums text-lg sm:text-xl font-extrabold text-red-400" title="الحسابات المحظورة">${e.bannedCount ?? 0}</strong>
                       </div>
                       <div class="flex items-center gap-1.5">
                         <button type="button" data-action="open-adjust" data-target="primary" data-mode="add" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" class="w-9 h-9 rounded-xl border border-slate-700/80 bg-[#050914]/85 text-emerald-300 hover:border-emerald-500/60 font-bold text-lg cursor-pointer" title="إضافة حسابات للموظف الأساسي">+</button>
@@ -2459,77 +2852,177 @@
               </div>
             ` : ""}
 
-            ${state.adminTab === "stats" ? `
+            ${state.adminTab === "stats" ? (() => {
+              const m = state.marketStatus;
+              const liveActive =
+                (state.arLiveStats && typeof state.arLiveStats.liveActiveCount === "number" ? state.arLiveStats.liveActiveCount : null) ??
+                (m && typeof m.liveActiveCount === "number" ? m.liveActiveCount : null) ??
+                (m && m.counts ? m.counts.activeOnMarket : 0);
+              const arCounts = (m && m.counts) || { pending: 0, activeOnMarket: 0, failedPending: 0, failed: 0, deleted: 0, error: 0 };
+              const hasSavedKey = Boolean(m && (m.hasKey || m.hasPublishKey || m.hasCheckKey));
+              return `
               <div class="anim-glass space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h2 class="font-display text-xl font-bold text-white">الإحصائيات</h2>
-                  ${emps.length > 0 ? `
-                    <div class="relative w-full sm:w-auto sm:min-w-[200px]">
-                      <button type="button" data-action="toggle-stats-filter" class="w-full inline-flex items-center justify-between gap-2.5 rounded-xl border border-slate-700/80 bg-[#050914]/90 px-4 py-3 text-xs sm:text-sm font-semibold text-slate-100 hover:border-blue-500/50 cursor-pointer">
-                        <span class="truncate">${selectedStatsEmp ? esc(selectedStatsEmp.displayName) : "جميع الموظفين"}</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${state.statsFilterOpen ? "rotate-180 text-blue-400" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                      </button>
-                      ${state.statsFilterOpen ? `
-                        <div class="anim-dropdown mt-2 w-full sm:absolute sm:left-0 sm:w-64 max-h-64 overflow-y-auto rounded-xl border border-slate-700/80 bg-[#060B18]/98 shadow-2xl p-1.5 z-30 space-y-1">
-                          <button type="button" data-action="select-stats-emp" data-emp-id="all" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === "all" ? "bg-blue-600/25 border border-blue-500/45 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
-                            <span>جميع الموظفين</span>
-                            ${state.statsFilterEmpId === "all" ? `<svg class="w-3.5 h-3.5 text-blue-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-[#040813]/92 p-1.5 border border-slate-800/80">
+                  <button type="button" data-action="stats-section" data-section="users" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.statsSection === "users" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>المستخدمين</span>
+                  </button>
+                  <button type="button" data-action="stats-section" data-section="ar" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.statsSection === "ar" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>AR</span>
+                  </button>
+                </div>
+
+                ${state.statsSection === "users" ? `
+                  <div class="space-y-4 anim-glass">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <h2 class="font-display text-xl font-bold text-white">إحصائيات المستخدمين</h2>
+                      ${emps.length > 0 ? `
+                        <div class="relative w-full sm:w-auto sm:min-w-[200px]">
+                          <button type="button" data-action="toggle-stats-filter" class="w-full inline-flex items-center justify-between gap-2.5 rounded-xl border border-slate-700/80 bg-[#050914]/90 px-4 py-3 text-xs sm:text-sm font-semibold text-slate-100 hover:border-blue-500/50 cursor-pointer">
+                            <span class="truncate">${selectedStatsEmp ? esc(selectedStatsEmp.displayName) : "جميع الموظفين"}</span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${state.statsFilterOpen ? "rotate-180 text-blue-400" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                           </button>
-                          ${emps.map(e => `
-                            <button type="button" data-action="select-stats-emp" data-emp-id="${esc(e.id)}" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === e.id ? "bg-blue-600/25 border border-blue-500/45 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
-                              <span class="truncate">${esc(e.displayName)}</span>
-                              ${state.statsFilterEmpId === e.id ? `<svg class="w-3.5 h-3.5 text-blue-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
-                            </button>
-                          `).join("")}
+                          ${state.statsFilterOpen ? `
+                            <div class="anim-dropdown mt-2 w-full sm:absolute sm:left-0 sm:w-64 max-h-64 overflow-y-auto rounded-xl border border-slate-700/80 bg-[#060B18]/95 shadow-2xl p-1.5 z-30 space-y-1">
+                              <button type="button" data-action="select-stats-emp" data-emp-id="all" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === "all" ? "bg-blue-600/25 border border-blue-500/45 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
+                                <span>جميع الموظفين</span>
+                                ${state.statsFilterEmpId === "all" ? `<svg class="w-3.5 h-3.5 text-blue-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+                              </button>
+                              ${emps.map(e => `
+                                <button type="button" data-action="select-stats-emp" data-emp-id="${esc(e.id)}" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === e.id ? "bg-blue-600/25 border border-blue-500/45 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
+                                  <span class="truncate">${esc(e.displayName)}</span>
+                                  ${state.statsFilterEmpId === e.id ? `<svg class="w-3.5 h-3.5 text-blue-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+                                </button>
+                              `).join("")}
+                            </div>
+                          ` : ""}
                         </div>
                       ` : ""}
                     </div>
-                  ` : ""}
-                </div>
-                ${filteredBatches.length === 0 ? `
-                  <div class="rounded-2xl border border-slate-700/55 glass-surface p-10 text-center">
-                    <p class="text-sm text-slate-300 font-medium">لا توجد دفعات محفوظة بعد</p>
-                  </div>
-                ` : `<div class="space-y-3">${filteredBatches.map((b, idx) => `
-                  <div class="rounded-2xl border border-slate-700/60 glass-surface p-5 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="font-display text-lg sm:text-xl font-bold text-white">${esc(b.primaryName)}</span>
-                        <span class="rounded-lg border border-blue-500/35 bg-blue-950/40 px-2.5 py-0.5 text-[11px] font-bold text-blue-300 tabular-nums">دفعة #${filteredBatches.length - idx}</span>
+                    ${filteredBatches.length === 0 ? `
+                      <div class="rounded-2xl border border-slate-700/55 glass-surface p-10 text-center">
+                        <p class="text-sm text-slate-300 font-medium">لا توجد دفعات محفوظة بعد</p>
                       </div>
-                      <span class="text-xs font-mono text-slate-400" dir="ltr">${esc(formatDateTimeAr(b.resetAt))}</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2.5">
-                      <div class="rounded-xl border border-blue-500/25 bg-[#050914]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">إجمالي الدفعة</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400 mt-1">${b.totalAccounts}</p>
-                      </div>
-                      <div class="rounded-xl border border-slate-700/70 bg-[#050914]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">الموظف الأساسي</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-slate-100 mt-1">${b.primaryOwnAccounts}</p>
-                      </div>
-                      <div class="rounded-xl border border-red-500/25 bg-[#050914]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">المحظورة</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-400 mt-1">${b.bannedCount}</p>
-                      </div>
-                    </div>
-                    ${(b.subBreakdown || []).length > 0 ? `
-                      <div class="border-t border-slate-800/80 pt-3 flex flex-wrap gap-2">
-                        ${b.subBreakdown.map(sub => `
-                          <div class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#050914]/80 px-3 py-1.5 text-xs">
-                            <span class="font-semibold text-slate-200">${esc(sub.displayName)}</span>
-                            <span class="text-slate-600">·</span>
-                            <span class="tabular-nums text-sm font-bold text-blue-400">${sub.count}</span>
-                            <span class="text-slate-600">/</span>
-                            <span class="tabular-nums text-sm font-bold text-red-400">${sub.bannedCount}</span>
+                    ` : `<div class="space-y-3">${filteredBatches.map((b, idx) => `
+                      <div class="rounded-2xl border border-slate-700/60 glass-surface p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="font-display text-lg sm:text-xl font-bold text-white">${esc(b.primaryName)}</span>
+                            <span class="rounded-lg border border-blue-500/35 bg-blue-950/40 px-2.5 py-0.5 text-[11px] font-bold text-blue-300 tabular-nums">دفعة #${filteredBatches.length - idx}</span>
                           </div>
-                        `).join("")}
+                          <span class="text-xs font-mono text-slate-400" dir="ltr">${esc(formatDateTimeAr(b.resetAt))}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                          <div class="rounded-xl border border-blue-500/25 bg-[#050914]/85 p-3 text-center">
+                            <p class="text-[11px] text-slate-400">إجمالي الدفعة</p>
+                            <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400 mt-1">${b.totalAccounts}</p>
+                          </div>
+                          <div class="rounded-xl border border-slate-700/70 bg-[#050914]/85 p-3 text-center">
+                            <p class="text-[11px] text-slate-400">الموظف الأساسي</p>
+                            <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-slate-100 mt-1">${b.primaryOwnAccounts}</p>
+                          </div>
+                          <div class="rounded-xl border border-red-500/25 bg-[#050914]/85 p-3 text-center">
+                            <p class="text-[11px] text-slate-400">المحظورة</p>
+                            <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-400 mt-1">${b.bannedCount}</p>
+                          </div>
+                        </div>
+                        ${(b.subBreakdown || []).length > 0 ? `
+                          <div class="border-t border-slate-800/80 pt-3 flex flex-wrap gap-2">
+                            ${b.subBreakdown.map(sub => `
+                              <div class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#050914]/80 px-3 py-1.5 text-xs">
+                                <span class="font-semibold text-slate-200">${esc(sub.displayName)}</span>
+                                <span class="text-slate-600">·</span>
+                                <span class="tabular-nums text-sm font-bold text-blue-400">${sub.count}</span>
+                                <span class="text-slate-600">/</span>
+                                <span class="tabular-nums text-sm font-bold text-red-400">${sub.bannedCount}</span>
+                              </div>
+                            `).join("")}
+                          </div>
+                        ` : ""}
+                      </div>
+                    `).join("")}</div>`}
+                  </div>
+                ` : `
+                  <div class="space-y-4 anim-glass">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div class="flex items-center gap-2.5">
+                        <h2 class="font-display text-xl font-bold text-white">إحصائيات AR</h2>
+                        <span class="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 ${state.marketAutoUpload ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-300" : "border-amber-500/35 bg-amber-950/35 text-amber-300"}">
+                          <span>${state.marketAutoUpload ? "تلقائي" : "يدوي"}</span>
+                        </span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="ar-stats-refresh" ${state.arRefreshing ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl btn-shimmer btn-glow-blue px-4 py-2 text-xs font-bold text-white disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">
+                          <svg class="w-3.5 h-3.5 ${state.arRefreshing ? "animate-spin" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                          <span>${state.arRefreshing ? "جارٍ التحديث..." : "تحديث"}</span>
+                        </button>
+                        <button type="button" data-action="ar-stats-sync" ${state.arSyncing || !hasSavedKey ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl btn-glass-ghost px-3.5 py-2 text-xs font-bold text-emerald-300 hover:text-white disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">
+                          <span>${state.arSyncing ? "جارٍ الفحص..." : "فحص ومزامنة"}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    ${m && !hasSavedKey ? `
+                      <div class="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-3.5 text-xs text-amber-200">
+                        يرجى إضافة الكود المدمج في قسم الإعدادات ← إعدادات AR أولاً.
                       </div>
                     ` : ""}
+
+                    ${state.arStatsNotice ? `
+                      <div class="rounded-xl border px-3.5 py-2.5 text-xs font-medium ${state.arStatsNotice.type === "ok" ? "border-emerald-500/35 bg-emerald-950/30 text-emerald-200" : "border-red-500/35 bg-red-950/35 text-red-200"}">${esc(state.arStatsNotice.text)}</div>
+                    ` : ""}
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <div class="rounded-2xl border border-emerald-500/30 glass-surface p-4 text-center">
+                        <p class="text-[11px] font-semibold text-slate-400">النشط في AR</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">${liveActive}</p>
+                      </div>
+                      <div class="rounded-2xl border border-blue-500/30 glass-surface p-4 text-center">
+                        <p class="text-[11px] font-semibold text-slate-400">المرفوعة من النظام</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-blue-300 mt-1">${arCounts.activeOnMarket || 0}</p>
+                      </div>
+                      <div class="rounded-2xl border border-sky-500/30 glass-surface p-4 text-center">
+                        <p class="text-[11px] font-semibold text-slate-400">قيد الفحص والرفع</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-sky-300 mt-1">${arCounts.pending || 0}</p>
+                      </div>
+                      <div class="rounded-2xl border border-red-500/30 glass-surface p-4 text-center">
+                        <p class="text-[11px] font-semibold text-slate-400">معطّل / محظور</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-red-400 mt-1">${(arCounts.failed || 0) + (arCounts.deleted || 0)}</p>
+                      </div>
+                      <div class="rounded-2xl border border-amber-500/30 glass-surface p-4 text-center">
+                        <p class="text-[11px] font-semibold text-slate-400">أخطاء بروكسي (في زر الوميض)</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">${arCounts.error || 0}</p>
+                      </div>
+                      <div class="rounded-2xl border border-slate-700/60 glass-surface p-4 text-center">
+                        <p class="text-[11px] font-semibold text-slate-400">بانتظار خصم الـ 10 دقائق</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-slate-200 mt-1">${arCounts.failedPending || 0}</p>
+                      </div>
+                    </div>
+
+                    ${(arCounts.error || 0) > 0 ? `
+                      <div class="rounded-2xl border border-amber-500/35 bg-amber-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                          <p class="text-xs sm:text-sm font-bold text-amber-200">توجد ${arCounts.error} حسابات متوقفة بسبب البروكسي</p>
+                          <p class="text-[11px] text-amber-100/75">تبقى في زر الوميض الأخضر لرفعها يدوياً، أو اضغط الزر لإعادة محاولة رفعها تلقائياً الآن.</p>
+                        </div>
+                        <button type="button" data-action="ar-retry-errors" ${state.arRetryingErrors || !hasSavedKey ? "disabled" : ""} class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">${state.arRetryingErrors ? "جارٍ الإرسال..." : "إعادة رفع أخطاء البروكسي"}</button>
+                      </div>
+                    ` : ""}
+
+                    <div class="rounded-2xl border border-slate-700/55 glass-surface px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                      <div class="flex flex-wrap items-center gap-3">
+                        <span>الحساب: <strong class="text-white">${esc((m && m.sellerUsername) || "غير متصل")}</strong></span>
+                        ${state.arLiveStats ? `
+                          <span>البروكسيات: <strong class="text-sky-300 tabular-nums">${state.arLiveStats.proxyCount !== null ? state.arLiveStats.proxyCount : state.arLiveStats.proxyPermissionDenied ? "غير مفعّل في المفتاح" : "غير متوفر"}</strong></span>
+                        ` : ""}
+                      </div>
+                      <span class="font-mono text-[11px] text-slate-400 tabular-nums" dir="ltr">${esc(formatDateTimeAr((state.arLiveStats && state.arLiveStats.refreshedAt) || (m && m.lastSyncAt)))}</span>
+                    </div>
                   </div>
-                `).join("")}</div>`}
+                `}
               </div>
-            ` : ""}
+            `; })() : ""}
 
             ${state.adminTab === "messages" ? `
               <div class="anim-glass space-y-4">
@@ -2618,64 +3111,67 @@
               </div>
             ` : ""}
 
-            ${state.adminTab === "employees" ? `
-              <div class="anim-glass space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <h2 class="font-display text-xl font-bold text-white">إدارة الموظفين</h2>
-                  <button type="button" data-action="open-del-drawer" class="inline-flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-950/30 px-4 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-600 hover:text-white cursor-pointer whitespace-nowrap shrink-0">
-                    <span>حذف الموظفين</span>
-                    <span class="tabular-nums rounded-md bg-black/30 px-1.5 py-0.5 text-[11px]">${emps.length + allSubs.length}</span>
+            ${state.adminTab === "settings" ? `
+              <section class="space-y-5 anim-glass">
+                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-[#040813]/92 p-1.5 border border-slate-800/80">
+                  <button type="button" data-action="settings-section" data-section="employees" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer ${state.settingsSection === "employees" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>إدارة الموظفين</span>
+                  </button>
+                  <button type="button" data-action="settings-section" data-section="market" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.settingsSection === "market" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></svg>
+                    <span>إعدادات AR</span>
                   </button>
                 </div>
 
-                <form id="create-emp-form" class="rounded-2xl border border-slate-700/50 glass-surface p-5 sm:p-6 space-y-4">
-                  <h3 class="font-display text-sm font-bold text-slate-100">إضافة موظف</h3>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input id="new-emp-user" type="text" dir="ltr" value="${esc(state.newEmpUser)}" required placeholder="اسم المستخدم (Username)" class="min-h-[44px] rounded-xl app-input px-3.5 py-2.5 font-mono text-sm text-slate-100 placeholder:text-slate-500 text-left" />
-                    <input id="new-emp-pass" type="password" dir="ltr" value="${esc(state.newEmpPass)}" required placeholder="كلمة المرور" class="min-h-[44px] rounded-xl app-input px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 text-left" />
-                    <input id="new-emp-name" type="text" value="${esc(state.newEmpName)}" placeholder="الاسم الكامل (اختياري)" class="min-h-[44px] rounded-xl app-input px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500" />
-                  </div>
-                  <div class="flex justify-end">
-                    <button type="submit" ${state.createEmpSubmitting ? "disabled" : ""} class="rounded-xl btn-shimmer btn-glow-blue px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-55 cursor-pointer">${state.createEmpSubmitting ? "جارٍ الإضافة..." : "إضافة الموظف"}</button>
-                  </div>
-                </form>
+                ${state.settingsSection === "employees" ? `
+                  <div class="anim-glass space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <h2 class="font-display text-xl font-bold text-white">إدارة الموظفين</h2>
+                      <button type="button" data-action="open-del-drawer" class="inline-flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-950/30 px-4 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-600 hover:text-white cursor-pointer whitespace-nowrap shrink-0">
+                        <span>حذف الموظفين</span>
+                        <span class="tabular-nums rounded-md bg-black/30 px-1.5 py-0.5 text-[11px]">${emps.length + allSubs.length}</span>
+                      </button>
+                    </div>
 
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h3 class="font-display text-sm font-bold text-slate-200">الموظفون وأكواد التفويض</h3>
-                    <span class="tabular-nums text-xs font-bold text-slate-400">${emps.length}</span>
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between">
+                        <h3 class="font-display text-sm font-bold text-slate-200">إضافة موظف فرعي (أكواد التفويض)</h3>
+                        <span class="tabular-nums text-xs font-bold text-slate-400">${emps.length}</span>
+                      </div>
+                      ${emps.length === 0 ? `
+                        <div class="rounded-2xl border border-slate-700/50 glass-surface p-8 text-center">
+                          <p class="text-sm font-medium text-slate-300">لا يوجد موظفون مسجلون حالياً (يسجّل الموظف الأساسي من الواجهة الرئيسية)</p>
+                        </div>
+                      ` : emps.map(e => `
+                        <div class="rounded-2xl border border-slate-700/50 glass-surface p-5 space-y-4">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span class="font-display font-bold text-base text-white">${esc(e.displayName)}</span>
+                              <span class="font-mono text-xs text-slate-400 mr-2" dir="ltr">@${esc(e.username)}</span>
+                            </div>
+                            <span class="tabular-nums text-xs text-slate-400">${e.delegationCodes.length} رموز · ${e.subEmployees ? e.subEmployees.length : 0} موظف فرعي</span>
+                          </div>
+                          ${e.delegationCodes.length > 0 ? `
+                            <div class="flex flex-wrap gap-2">
+                              ${e.delegationCodes.map(dc => `
+                                <span class="inline-flex items-center gap-2 rounded-xl border border-blue-500/30 bg-[#050914]/85 px-3 py-1.5 text-xs font-mono">
+                                  <span class="text-slate-100">${esc(dc.code)}</span>
+                                  <button type="button" data-action="del-code" data-id="${esc(dc.id)}" class="text-slate-400 hover:text-red-400 cursor-pointer" title="حذف الرمز">×</button>
+                                </span>
+                              `).join("")}
+                            </div>
+                          ` : ""}
+                          <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="code-input-${esc(e.id)}" data-code-id="${esc(e.id)}" type="text" dir="ltr" value="${esc(state.codeInputs[e.id] || "")}" placeholder="أدخل رمز تفويض لإضافة موظف فرعي" class="flex-1 min-h-[44px] rounded-xl app-input px-3.5 py-2.5 font-mono text-sm text-slate-100 placeholder:text-slate-500 text-left" />
+                            <button type="button" data-action="add-code" data-id="${esc(e.id)}" ${state.addingCodeId === e.id ? "disabled" : ""} class="rounded-xl bg-blue-600/20 border border-blue-500/40 px-4 py-2.5 text-xs font-semibold text-blue-200 hover:bg-blue-600 hover:text-white disabled:opacity-55 cursor-pointer whitespace-nowrap">${state.addingCodeId === e.id ? "جارٍ الحفظ..." : "إضافة الرمز"}</button>
+                          </div>
+                        </div>
+                      `).join("")}
+                    </div>
                   </div>
-                  ${emps.length === 0 ? `
-                    <div class="rounded-2xl border border-slate-700/50 glass-surface p-8 text-center">
-                      <p class="text-sm font-medium text-slate-300">لا يوجد موظفون مسجلون حالياً</p>
-                    </div>
-                  ` : emps.map(e => `
-                    <div class="rounded-2xl border border-slate-700/50 glass-surface p-5 space-y-4">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <span class="font-display font-bold text-base text-white">${esc(e.displayName)}</span>
-                          <span class="font-mono text-xs text-slate-400 mr-2" dir="ltr">@${esc(e.username)}</span>
-                        </div>
-                        <span class="tabular-nums text-xs text-slate-400">${e.delegationCodes.length} رموز · ${e.subEmployees ? e.subEmployees.length : 0} موظف فرعي</span>
-                      </div>
-                      ${e.delegationCodes.length > 0 ? `
-                        <div class="flex flex-wrap gap-2">
-                          ${e.delegationCodes.map(dc => `
-                            <span class="inline-flex items-center gap-2 rounded-xl border border-blue-500/30 bg-[#050914]/85 px-3 py-1.5 text-xs font-mono">
-                              <span class="text-slate-100">${esc(dc.code)}</span>
-                              <button type="button" data-action="del-code" data-id="${esc(dc.id)}" class="text-slate-400 hover:text-red-400 cursor-pointer" title="حذف الرمز">×</button>
-                            </span>
-                          `).join("")}
-                        </div>
-                      ` : ""}
-                      <div class="flex flex-col sm:flex-row gap-2.5">
-                        <input id="code-input-${esc(e.id)}" data-code-id="${esc(e.id)}" type="text" dir="ltr" value="${esc(state.codeInputs[e.id] || "")}" placeholder="أدخل رمز تفويض جديد" class="flex-1 min-h-[44px] rounded-xl app-input px-3.5 py-2.5 font-mono text-sm text-slate-100 placeholder:text-slate-500 text-left" />
-                        <button type="button" data-action="add-code" data-id="${esc(e.id)}" ${state.addingCodeId === e.id ? "disabled" : ""} class="rounded-xl bg-blue-600/20 border border-blue-500/40 px-4 py-2.5 text-xs font-semibold text-blue-200 hover:bg-blue-600 hover:text-white disabled:opacity-55 cursor-pointer whitespace-nowrap">${state.addingCodeId === e.id ? "جارٍ الحفظ..." : "إضافة الرمز"}</button>
-                      </div>
-                    </div>
-                  `).join("")}
-                </div>
-              </div>
+                ` : renderMarketTab()}
+              </section>
             ` : ""}
           </main>
 
@@ -2702,9 +3198,9 @@
                 <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>الرسائل</span>
               </button>
-              <button type="button" data-action="admin-tab" data-tab="employees" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[52px] py-2.5 px-1 text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap ${state.adminTab === "employees" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
-                <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>الإدارة</span>
+              <button type="button" data-action="admin-tab" data-tab="settings" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[52px] py-2.5 px-1 text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap ${state.adminTab === "settings" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
+                <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>الإعدادات</span>
               </button>
             </div>
           </nav>
@@ -2902,6 +3398,28 @@
             } else if (act === "logout") {
               callEdge("logout").catch(() => {});
               saveSession(null, null, false);
+              state.gatewayToken = "";
+              safeRemoveItem(GATEWAY_TOKEN_KEY);
+              state.marketStatus = null;
+              state.marketLoaded = false;
+              state.marketEdgeMissing = false;
+              state.marketNeedsUnlock = false;
+              state.marketUnlockPass = "";
+              state.marketEditingKeys = false;
+              state.marketShowBaseEditor = false;
+              state.marketApiBaseInput = "";
+              state.marketShowBase = false;
+              state.marketApiKeyInput = "";
+              state.marketShowKey = false;
+              state.marketPriceInput = "15";
+              state.marketOriginInput = "auto";
+              state.marketAutoUpload = true;
+              state.marketIncludePausedManual = false;
+              state.marketTogglingAuto = false;
+              state.marketTogglingManualHold = false;
+              state.marketNotice = null;
+              state.marketTestInfo = null;
+              state.marketSyncResult = null;
               state.pendingPrimaryName = false;
               state.loginUsername = "";
               state.loginPassword = "";
@@ -2912,7 +3430,6 @@
               state.uploadText = "";
               state.uploadSubmitting = false;
               state.uploadFeedback = null;
-              state.createEmpSubmitting = false;
               state.adjustSubmitting = false;
               state.resetSubmitting = false;
               state.copyBusy = false;
@@ -2921,6 +3438,13 @@
               state.primaryTab = "accounts";
               state.subTab = "accounts";
               state.adminTab = "accounts";
+              state.statsSection = "users";
+              state.settingsSection = "employees";
+              state.arRefreshing = false;
+              state.arSyncing = false;
+              state.arRetryingErrors = false;
+              state.arLiveStats = null;
+              state.arStatsNotice = null;
               state.primaryData = null;
               state.subData = null;
               state.adminEmployees = [];
@@ -2960,9 +3484,290 @@
               state.adminTab = el.getAttribute("data-tab");
               state.statsFilterOpen = false;
               state.msgSingleOpen = false;
+              state.marketOriginOpen = false;
               state.error = null;
               state.info = null;
               render();
+              if ((state.adminTab === "settings" && state.settingsSection === "market") || (state.adminTab === "stats" && state.statsSection === "ar")) {
+                loadMarketStatus(true).then(() => render()).catch(() => {});
+              }
+            } else if (act === "stats-section") {
+              state.statsSection = el.getAttribute("data-section") === "ar" ? "ar" : "users";
+              state.statsFilterOpen = false;
+              state.arStatsNotice = null;
+              render();
+              if (state.statsSection === "ar") {
+                loadMarketStatus(true).then(() => render()).catch(() => {});
+              }
+            } else if (act === "settings-section") {
+              state.settingsSection = el.getAttribute("data-section") === "market" ? "market" : "employees";
+              state.marketOriginOpen = false;
+              state.marketNotice = null;
+              render();
+              if (state.settingsSection === "market") {
+                loadMarketStatus(true).then(() => render()).catch(() => {});
+              }
+            } else if (act === "ar-stats-refresh") {
+              if (state.arRefreshing) return;
+              state.arRefreshing = true;
+              state.arStatsNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_stats_refresh", {}, { timeoutMs: 25000 });
+                if (res.market) applyMarketStatusToState(res.market);
+                state.arLiveStats = {
+                  liveActiveCount: typeof res.liveActiveCount === "number" ? res.liveActiveCount : null,
+                  proxyCount: typeof res.proxyCount === "number" ? res.proxyCount : null,
+                  proxyPermissionDenied: Boolean(res.proxyPermissionDenied),
+                  refreshedAt: res.refreshedAt || null,
+                };
+                await refreshActiveRoleData(true);
+                state.arStatsNotice = res.error
+                  ? { type: "err", text: res.error }
+                  : { type: "ok", text: "تم تحديث إحصائيات AR بنجاح." };
+              } catch (err) {
+                state.arStatsNotice = { type: "err", text: err && err.message ? err.message : "تعذر تحديث إحصائيات AR." };
+              } finally {
+                state.arRefreshing = false;
+                render();
+              }
+            } else if (act === "ar-stats-sync") {
+              if (state.arSyncing) return;
+              state.arSyncing = true;
+              state.arStatsNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_sync", { dispatchPending: Boolean(state.marketAutoUpload || state.marketIncludePausedManual) }, { timeoutMs: 45000 });
+                state.marketSyncResult = res.summary;
+                applyMarketStatusToState(res.market);
+                if (res.summary && typeof res.summary.liveActiveCount === "number") {
+                  state.arLiveStats = {
+                    liveActiveCount: res.summary.liveActiveCount,
+                    proxyCount: state.arLiveStats ? state.arLiveStats.proxyCount : null,
+                    proxyPermissionDenied: state.arLiveStats ? state.arLiveStats.proxyPermissionDenied : false,
+                    refreshedAt: res.summary.syncedAt || null,
+                  };
+                }
+                await refreshActiveRoleData(true);
+                if (res.summary && res.summary.errors && res.summary.errors.length > 0) {
+                  state.arStatsNotice = { type: "err", text: res.summary.errors[0] };
+                } else {
+                  state.arStatsNotice = { type: "ok", text: "تمت مزامنة وفحص حسابات AR بنجاح." };
+                }
+              } catch (err) {
+                state.arStatsNotice = { type: "err", text: err && err.message ? err.message : "تعذر تنفيذ المزامنة." };
+              } finally {
+                state.arSyncing = false;
+                render();
+              }
+            } else if (act === "ar-retry-errors") {
+              if (state.arRetryingErrors) return;
+              state.arRetryingErrors = true;
+              state.arStatsNotice = null;
+              state.marketNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_retry_errors", {}, { timeoutMs: 30000 });
+                applyMarketStatusToState(res.market);
+                await refreshActiveRoleData(true);
+                const msgText = res.error
+                  ? { type: "err", text: res.error }
+                  : {
+                      type: "ok",
+                      text: (res.dispatchedCount || 0) > 0 ? `تمت إعادة إرسال ${res.dispatchedCount} حساب للفحص والرفع.` : "لا توجد حسابات بأخطاء بروكسي حالياً.",
+                    };
+                state.arStatsNotice = msgText;
+                state.marketNotice = msgText;
+              } catch (err) {
+                const errNotice = { type: "err", text: err && err.message ? err.message : "تعذر إعادة المحاولة." };
+                state.arStatsNotice = errNotice;
+                state.marketNotice = errNotice;
+              } finally {
+                state.arRetryingErrors = false;
+                render();
+              }
+            } else if (act === "market-retry-edge") {
+              await loadMarketStatus(false);
+              render();
+            } else if (act === "market-edit-keys") {
+              state.marketEditingKeys = true;
+              state.marketShowBaseEditor = false;
+              state.marketConfirmClear = false;
+              state.marketNotice = null;
+              render();
+            } else if (act === "market-cancel-keys") {
+              state.marketEditingKeys = false;
+              state.marketShowBaseEditor = false;
+              state.marketApiBaseInput = "";
+              state.marketShowBase = false;
+              state.marketApiKeyInput = "";
+              state.marketShowKey = false;
+              render();
+            } else if (act === "market-show-base-editor") {
+              state.marketShowBaseEditor = true;
+              render();
+            } else if (act === "market-hide-base-editor") {
+              state.marketShowBaseEditor = false;
+              state.marketApiBaseInput = "";
+              state.marketShowBase = false;
+              render();
+            } else if (act === "market-toggle-show-base") {
+              state.marketShowBase = !state.marketShowBase;
+              render();
+            } else if (act === "market-toggle-show-key") {
+              state.marketShowKey = !state.marketShowKey;
+              render();
+            } else if (act === "copy-cron-url") {
+              const cronUrl = state.marketStatus && state.marketStatus.cronUrl ? state.marketStatus.cronUrl : "";
+              if (cronUrl) {
+                try {
+                  await navigator.clipboard.writeText(cronUrl);
+                  state.marketNotice = { type: "ok", text: "تم نسخ رابط التذكير بنجاح." };
+                } catch {
+                  state.marketNotice = { type: "err", text: "تعذر النسخ التلقائي — تأكد من صلاحية الحافظة." };
+                }
+                render();
+              }
+            } else if (act === "market-confirm-clear") {
+              state.marketConfirmClear = true;
+              render();
+            } else if (act === "market-clear-keys") {
+              if (state.marketSavingKeys) return;
+              state.marketSavingKeys = true;
+              state.marketNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_settings_save", { clearKeys: true });
+                applyMarketStatusToState(res.market);
+                state.marketTestInfo = null;
+                state.marketConfirmClear = false;
+                state.marketEditingKeys = false;
+                state.marketNotice = { type: "ok", text: "تمت إزالة المفتاح المحفوظ." };
+              } catch (err) {
+                state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر إزالة المفتاح." };
+              } finally {
+                state.marketSavingKeys = false;
+                render();
+              }
+            } else if (act === "market-test") {
+              if (state.marketTesting) return;
+              state.marketTesting = true;
+              state.marketNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_test");
+                state.marketTestInfo = res.test;
+                applyMarketStatusToState(res.market);
+                state.marketNotice = {
+                  type: "ok",
+                  text: `الاتصال ناجح بحساب ${res.test.username}${res.test.proxyCount !== null ? ` · البروكسيات: ${res.test.proxyCount}` : res.test.proxyPermissionDenied ? " · صلاحية البروكسي غير مفعّلة في المفتاح" : ""}`,
+                };
+              } catch (err) {
+                state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر الاتصال بـ AR." };
+              } finally {
+                state.marketTesting = false;
+                render();
+              }
+            } else if (act === "market-price-minus") {
+              const cur = parseInt(String(state.marketPriceInput || ""), 10);
+              state.marketPriceInput = String(Math.max(10, (Number.isFinite(cur) ? cur : 10) - 1));
+              render();
+            } else if (act === "market-price-plus") {
+              const cur = parseInt(String(state.marketPriceInput || ""), 10);
+              state.marketPriceInput = String(Math.max(10, (Number.isFinite(cur) ? cur : 10) + 1));
+              render();
+            } else if (act === "market-toggle-origin") {
+              state.marketOriginOpen = !state.marketOriginOpen;
+              render();
+            } else if (act === "market-select-origin") {
+              state.marketOriginInput = el.getAttribute("data-origin") || "auto";
+              state.marketOriginOpen = false;
+              render();
+            } else if (act === "market-toggle-manual-hold") {
+              if (state.marketTogglingManualHold) return;
+              const nextState = !state.marketIncludePausedManual;
+              state.marketTogglingManualHold = true;
+              state.marketNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_settings_save", { includePausedManual: nextState }, { timeoutMs: 35000 });
+                applyMarketStatusToState(res.market);
+                if (res && Array.isArray(res.uploadIds) && res.uploadIds.length > 0) {
+                  setTimeout(() => { callGateway("market_poll_pending").then(() => loadMarketStatus(true)).then(() => render()).catch(() => {}); }, 6500);
+                  setTimeout(() => { callGateway("market_poll_pending").then(() => loadMarketStatus(true)).then(() => render()).catch(() => {}); }, 16000);
+                }
+                if (nextState) await refreshActiveRoleData(true).catch(() => {});
+                if (res.dispatchError) {
+                  state.marketNotice = { type: "err", text: res.dispatchError };
+                } else {
+                  state.marketNotice = {
+                    type: "ok",
+                    text: res.market.includePausedManual
+                      ? (res.dispatchedCount || 0) > 0
+                        ? `تم التفعيل بالأزرق — تم إرسال ${res.dispatchedCount} حساب من الانتظار اليدوي فوراً.`
+                        : "تم التفعيل بالأزرق — لا توجد حسابات معلّقة حالياً، وسيُشمل الانتظار اليدوي تلقائياً."
+                      : "تم الإغلاق بالأحمر — الحسابات المرفوعة أثناء إيقاف التلقائي تبقى يدوية ولا تُرفع تلقائياً.",
+                  };
+                }
+              } catch (err) {
+                state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر تحديث وضع الانتظار اليدوي." };
+              } finally {
+                state.marketTogglingManualHold = false;
+                render();
+              }
+            } else if (act === "market-toggle-auto") {
+              if (state.marketTogglingAuto) return;
+              const nextState = !state.marketAutoUpload;
+              state.marketTogglingAuto = true;
+              state.marketNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_settings_save", { autoUpload: nextState }, { timeoutMs: 35000 });
+                applyMarketStatusToState(res.market);
+                if (res && Array.isArray(res.uploadIds) && res.uploadIds.length > 0) {
+                  setTimeout(() => { callGateway("market_poll_pending").then(() => loadMarketStatus(true)).then(() => render()).catch(() => {}); }, 6500);
+                  setTimeout(() => { callGateway("market_poll_pending").then(() => loadMarketStatus(true)).then(() => render()).catch(() => {}); }, 16000);
+                }
+                if ((res.dispatchedCount || 0) > 0) await refreshActiveRoleData(true).catch(() => {});
+                if (res.dispatchError) {
+                  state.marketNotice = { type: "err", text: res.dispatchError };
+                } else {
+                  state.marketNotice = {
+                    type: "ok",
+                    text: res.market.autoUpload
+                      ? (res.dispatchedCount || 0) > 0
+                        ? `تم تشغيل الرفع التلقائي — وإرسال ${res.dispatchedCount} حساب من الانتظار إلى AR.`
+                        : "تم تشغيل الرفع التلقائي إلى AR."
+                      : "تم إيقاف الرفع التلقائي — الحسابات المرفوعة الآن تبقى بالانتظار اليدوي.",
+                  };
+                }
+              } catch (err) {
+                state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر تغيير حالة الرفع التلقائي." };
+              } finally {
+                state.marketTogglingAuto = false;
+                render();
+              }
+            } else if (act === "market-sync-now") {
+              if (state.marketSyncing) return;
+              state.marketSyncing = true;
+              state.marketNotice = null;
+              render();
+              try {
+                const res = await callGateway("market_sync", { dispatchPending: Boolean(state.marketAutoUpload || state.marketIncludePausedManual) }, { timeoutMs: 45000 });
+                state.marketSyncResult = res.summary;
+                applyMarketStatusToState(res.market);
+                await refreshActiveRoleData(true);
+                if (res.summary && res.summary.errors && res.summary.errors.length > 0) {
+                  state.marketNotice = { type: "err", text: res.summary.errors[0] };
+                } else {
+                  state.marketNotice = { type: "ok", text: "اكتملت المزامنة وفحص الحسابات مع AR." };
+                }
+              } catch (err) {
+                state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر إتمام المزامنة." };
+              } finally {
+                state.marketSyncing = false;
+                render();
+              }
             } else if (act === "primary-tab") {
               const nextTab = el.getAttribute("data-tab");
               const prevTab = state.primaryTab;
@@ -3323,13 +4128,6 @@
         delCodeEl?.addEventListener("input", () => { state.delegateCode = delCodeEl.value; });
         delNameEl?.addEventListener("input", () => { state.delegateName = delNameEl.value; });
 
-        const newEmpUserEl = document.getElementById("new-emp-user");
-        const newEmpPassEl = document.getElementById("new-emp-pass");
-        const newEmpNameEl = document.getElementById("new-emp-name");
-        newEmpUserEl?.addEventListener("input", () => { state.newEmpUser = newEmpUserEl.value; });
-        newEmpPassEl?.addEventListener("input", () => { state.newEmpPass = newEmpPassEl.value; });
-        newEmpNameEl?.addEventListener("input", () => { state.newEmpName = newEmpNameEl.value; });
-
         const adjustInputEl = document.getElementById("adjust-input");
         adjustInputEl?.addEventListener("input", () => {
           if (state.adjustModal) {
@@ -3453,34 +4251,6 @@
           } catch (err) {
             state.uploadSubmitting = false;
             state.uploadFeedback = { ok: false, text: err.message };
-            render();
-          }
-        });
-
-        document.getElementById("create-emp-form")?.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          if (state.createEmpSubmitting) return;
-          const username = (document.getElementById("new-emp-user")?.value ?? state.newEmpUser).trim();
-          const password = document.getElementById("new-emp-pass")?.value ?? state.newEmpPass;
-          const displayName = (document.getElementById("new-emp-name")?.value ?? state.newEmpName).trim();
-          state.newEmpUser = username;
-          state.newEmpPass = password;
-          state.newEmpName = displayName;
-          state.error = null;
-          state.info = null;
-          state.createEmpSubmitting = true;
-          render();
-          try {
-            await callEdge("admin_create_employee", { username, password, displayName });
-            state.newEmpUser = "";
-            state.newEmpPass = "";
-            state.newEmpName = "";
-            state.createEmpSubmitting = false;
-            state.info = "تم إنشاء الحساب واعتماده بنجاح.";
-            await refreshActiveRoleData();
-          } catch (err) {
-            state.createEmpSubmitting = false;
-            state.error = err.message;
             render();
           }
         });
@@ -3639,6 +4409,126 @@
           }
         });
 
+        const marketUnlockInp = document.getElementById("market-unlock-pass");
+        marketUnlockInp?.addEventListener("input", () => { state.marketUnlockPass = marketUnlockInp.value; });
+
+        document.getElementById("market-unlock-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (state.marketUnlockBusy) return;
+          const password = document.getElementById("market-unlock-pass")?.value ?? state.marketUnlockPass;
+          const username = (state.session && state.session.user && state.session.user.username) || "admin";
+          state.marketUnlockPass = password;
+          state.marketUnlockBusy = true;
+          state.marketNotice = null;
+          render();
+          try {
+            const res = await callGateway("admin_gateway_unlock", { username, password });
+            state.gatewayToken = res.gatewayToken || "";
+            safeSetItem(GATEWAY_TOKEN_KEY, state.gatewayToken);
+            state.marketUnlockPass = "";
+            state.marketNeedsUnlock = false;
+            await loadMarketStatus(false);
+          } catch (err) {
+            state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر التحقق من كلمة المرور." };
+          } finally {
+            state.marketUnlockBusy = false;
+            render();
+          }
+        });
+
+        const marketBaseInp = document.getElementById("market-api-base-input");
+        const marketApiInp = document.getElementById("market-api-key-input");
+        const marketPriceInp = document.getElementById("market-price-input");
+        marketBaseInp?.addEventListener("input", () => { state.marketApiBaseInput = marketBaseInp.value; });
+        marketApiInp?.addEventListener("input", () => { state.marketApiKeyInput = marketApiInp.value; });
+        marketPriceInp?.addEventListener("input", () => {
+          const cleaned = toWesternDigits(marketPriceInp.value).replace(/[^\d]/g, "");
+          if (marketPriceInp.value !== cleaned) {
+            marketPriceInp.value = cleaned;
+          }
+          state.marketPriceInput = cleaned;
+        });
+        marketPriceInp?.addEventListener("blur", () => {
+          const parsed = parseInt(String(state.marketPriceInput || ""), 10);
+          const fallbackPrice = state.marketStatus ? Math.max(10, Math.floor(Number(state.marketStatus.price) || 15)) : 15;
+          const clamped = String(Number.isFinite(parsed) ? Math.max(10, parsed) : fallbackPrice);
+          state.marketPriceInput = clamped;
+          if (marketPriceInp.value !== clamped) {
+            marketPriceInp.value = clamped;
+          }
+        });
+
+        document.getElementById("market-keys-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (state.marketSavingKeys) return;
+          const m = state.marketStatus;
+          const hasSavedKey = Boolean(m && (m.hasKey || m.hasPublishKey || m.hasCheckKey));
+          const cleanedBase = (document.getElementById("market-api-base-input")?.value ?? state.marketApiBaseInput).trim();
+          const cleanedKey = (document.getElementById("market-api-key-input")?.value ?? state.marketApiKeyInput).trim();
+          if (!hasSavedKey && !cleanedKey) {
+            state.marketNotice = { type: "err", text: "يرجى لصق الكود المدمج قبل الحفظ." };
+            render();
+            return;
+          }
+          if (!cleanedBase && !cleanedKey) {
+            state.marketNotice = { type: "err", text: "أدخل الكود المدمج أو رابط الموقع الجديد للتحديث." };
+            render();
+            return;
+          }
+          state.marketSavingKeys = true;
+          state.marketNotice = null;
+          render();
+          try {
+            const payload = {};
+            if (cleanedBase) payload.apiBaseUrl = cleanedBase;
+            if (cleanedKey) payload.apiToken = cleanedKey;
+            const res = await callGateway("market_settings_save", payload);
+            applyMarketStatusToState(res.market);
+            state.marketApiBaseInput = "";
+            state.marketShowBase = false;
+            state.marketShowBaseEditor = false;
+            state.marketApiKeyInput = "";
+            state.marketShowKey = false;
+            state.marketEditingKeys = false;
+            state.marketNotice = { type: "ok", text: "تم حفظ الكود المدمج بأمان وإخفاؤه." };
+          } catch (err) {
+            state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر حفظ الكود المدمج." };
+          } finally {
+            state.marketSavingKeys = false;
+            render();
+          }
+        });
+
+        document.getElementById("market-settings-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (state.marketSavingSettings) return;
+          const rawPrice = toWesternDigits(document.getElementById("market-price-input")?.value ?? state.marketPriceInput).replace(/[^\d]/g, "");
+          const parsedPrice = parseInt(rawPrice, 10);
+          const cleanPrice = Math.max(10, Number.isFinite(parsedPrice) ? parsedPrice : 10);
+          state.marketPriceInput = String(cleanPrice);
+          state.marketSavingSettings = true;
+          state.marketNotice = null;
+          render();
+          try {
+            const res = await callGateway("market_settings_save", {
+              price: cleanPrice,
+              origin: state.marketOriginInput,
+              autoUpload: state.marketAutoUpload,
+              wasUsedInServices: false,
+              isResell: false,
+              ignoreManualDelete: true,
+            });
+            applyMarketStatusToState(res.market);
+            const selOrig = MARKET_ORIGIN_OPTIONS.find((o) => o.value === res.market.origin) || MARKET_ORIGIN_OPTIONS[0];
+            state.marketNotice = { type: "ok", text: `تم الحفظ: القيمة ${res.market.price} (${selOrig.label}) — يُطبّق على الحسابات الجديدة فقط.` };
+          } catch (err) {
+            state.marketNotice = { type: "err", text: err && err.message ? err.message : "تعذر حفظ الإعدادات." };
+          } finally {
+            state.marketSavingSettings = false;
+            render();
+          }
+        });
+
       }
 
       window.addEventListener("online", () => {
@@ -3646,8 +4536,18 @@
         render();
       });
       window.addEventListener("offline", () => {
+        if (typeof navigator !== "undefined" && navigator.onLine) {
+          state.isOnline = true;
+          return;
+        }
         state.isOnline = false;
         render();
+      });
+      window.addEventListener("focus", () => {
+        if (typeof navigator !== "undefined" && navigator.onLine && !state.isOnline) {
+          state.isOnline = true;
+          render();
+        }
       });
 
       (function initSpaceStarfield() {
@@ -3984,7 +4884,7 @@
       }
 
       const canBackgroundSync = () => {
-        if (!state.session || state.pendingPrimaryName || !state.isOnline) return false;
+        if (!state.session || state.pendingPrimaryName) return false;
         if (state.loading || state.uploadSubmitting || state.adjustSubmitting || state.resetSubmitting || state.deductSubmitting || state.msgSending) return false;
         const role = state.session.user.role;
         if (role !== "primary" && role !== "sub") return false;
@@ -3993,9 +4893,28 @@
         return true;
       };
 
+      let lastAutoTickAttemptAt = 0;
+      async function triggerMarketAutoTick() {
+        if (!state.session || state.pendingPrimaryName) return;
+        const nowMs = Date.now();
+        if (nowMs - lastAutoTickAttemptAt < 590_000) return;
+        lastAutoTickAttemptAt = nowMs;
+        try {
+          const res = await callGateway("market_auto_tick", {}, { timeoutMs: 45000 });
+          if (res && res.ran && state.session && state.session.user.role === "admin") {
+            await refreshActiveRoleData(true);
+          }
+        } catch {}
+      }
+
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && canBackgroundSync()) {
-          refreshActiveRoleData(true);
+        if (document.visibilityState === "visible") {
+          if (typeof navigator !== "undefined" && navigator.onLine && !state.isOnline) {
+            state.isOnline = true;
+            render();
+          }
+          if (canBackgroundSync()) refreshActiveRoleData(true);
+          triggerMarketAutoTick();
         }
       });
 
@@ -4004,6 +4923,16 @@
           refreshActiveRoleData(true);
         }
       }, 30000);
+
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          triggerMarketAutoTick();
+        }
+      }, 600_000);
+
+      if (state.session && !state.session.needsName) {
+        setTimeout(() => { triggerMarketAutoTick(); }, 4000);
+      }
     })();
   </script>
 </body>
