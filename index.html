@@ -60,7 +60,7 @@
     html { font-synthesis: none; text-rendering: optimizeLegibility; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     body {
       font-family: 'Cairo', system-ui, sans-serif;
-      background-color: #040711;
+      background-color: #030712;
       color: #E2E8F0;
       line-height: 1.72;
       overflow-x: hidden;
@@ -74,23 +74,15 @@
       pointer-events: none;
       display: block;
     }
-    .bg-space-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-      display: block;
-    }
     .bg-veil-layer {
       position: fixed;
       inset: 0;
       z-index: 2;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% 18%, rgba(14, 34, 74, 0.14) 0%, rgba(4, 7, 17, 0.44) 72%, rgba(2, 4, 10, 0.62) 100%),
-        linear-gradient(180deg, rgba(4, 7, 17, 0.22) 0%, rgba(4, 7, 17, 0.1) 48%, rgba(3, 6, 14, 0.38) 100%);
+        radial-gradient(ellipse 80% 50% at 50% 8%, rgba(29, 78, 216, 0.14) 0%, rgba(15, 23, 42, 0.08) 55%, transparent 100%),
+        linear-gradient(128deg, rgba(226, 232, 240, 0.028) 0%, transparent 38%, rgba(148, 163, 184, 0.025) 62%, transparent 100%),
+        radial-gradient(ellipse at 50% 12%, rgba(20, 42, 86, 0.14) 0%, rgba(3, 7, 18, 0.44) 74%, rgba(2, 5, 14, 0.68) 100%);
     }
     .select-copy-area {
       user-select: text;
@@ -101,138 +93,116 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     button, a, input, textarea { font-family: inherit; touch-action: manipulation; transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), border-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1), opacity 120ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1); }
     button:active:not(:disabled) { transform: scale(0.97); }
-    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(56, 189, 248, 0.75); outline-offset: 2px; }
-    @keyframes glassFadeUp { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-    @keyframes dropdownReveal { from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-    @keyframes drawerSlideLeft { from { opacity: 0; transform: translate3d(-20px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    @keyframes btnShimmer {
-      0% { transform: translate3d(160%, 0, 0) skewX(-22deg); }
-      42%, 100% { transform: translate3d(-220%, 0, 0) skewX(-22deg); }
-    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(148, 197, 255, 0.78); outline-offset: 2px; }
+    @keyframes glassFadeUp { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes dropdownReveal { from { opacity: 0; transform: translate3d(0, -5px, 0) scale(0.99); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    @keyframes drawerSlideLeft { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
     @keyframes dualToneFlash {
       0%, 100% { opacity: 0; }
       50% { opacity: 1; }
     }
-    @keyframes wolfFloat {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(0, -4px, 0) scale(1.015); }
+    @keyframes nowWhitePulse {
+      0%, 100% { opacity: 0.76; }
+      50% { opacity: 1; }
     }
-    .anim-glass { animation: glassFadeUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-glass { animation: glassFadeUp 150ms cubic-bezier(0.16, 1, 0.3, 1) both; }
     #app.no-reanimate .anim-glass { animation: none !important; }
-    .anim-dropdown { animation: dropdownReveal 150ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .anim-drawer { animation: drawerSlideLeft 180ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-dropdown { animation: dropdownReveal 140ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-drawer { animation: drawerSlideLeft 150ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .fast-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 130px;
+    }
     .glass-surface {
-      background: linear-gradient(155deg, rgba(12, 22, 48, 0.9) 0%, rgba(5, 9, 20, 0.96) 100%);
+      background: linear-gradient(160deg, #101b33 0%, #091224 54%, #060c18 100%);
       box-shadow:
-        0 20px 44px -20px rgba(0, 0, 0, 0.88),
-        0 0 0 1px rgba(148, 197, 255, 0.15),
-        inset 0 1px 0 rgba(186, 230, 253, 0.15);
+        0 18px 36px -22px rgba(0, 0, 0, 0.94),
+        0 0 0 1px rgba(148, 163, 184, 0.18),
+        inset 0 1px 0 rgba(226, 232, 240, 0.14);
     }
     .section-hairline {
       height: 1px;
-      background: linear-gradient(90deg, transparent 0%, rgba(148, 163, 184, 0.22) 50%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, rgba(203, 213, 225, 0.24) 50%, transparent 100%);
     }
     .kpi-tile {
-      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease, box-shadow 140ms ease;
+      background: linear-gradient(165deg, #0d172c 0%, #070d1b 100%);
+      transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), border-color 130ms ease, box-shadow 130ms ease;
     }
     .kpi-tile:hover {
       transform: translateY(-1px);
       box-shadow:
-        0 14px 30px -16px rgba(37, 99, 235, 0.35),
-        0 0 0 1px rgba(148, 197, 255, 0.2),
-        inset 0 1px 0 rgba(186, 230, 253, 0.16);
+        0 12px 24px -16px rgba(30, 64, 175, 0.4),
+        0 0 0 1px rgba(203, 213, 225, 0.28),
+        inset 0 1px 0 rgba(226, 232, 240, 0.18);
     }
     .header-glass {
-      background: rgba(5, 10, 23, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transform: translateZ(0);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
-      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(56, 189, 248, 0.08);
+      background: linear-gradient(180deg, #0b1427 0%, #060c1a 100%);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.18);
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.85), inset 0 -1px 0 rgba(56, 189, 248, 0.08);
     }
     .bottom-dock {
-      background: rgba(6, 12, 27, 0.94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transform: translateZ(0);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(186, 230, 253, 0.07);
+      background: linear-gradient(180deg, #0a1224 0%, #050a15 100%);
+      border-top: 1px solid rgba(203, 213, 225, 0.2);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(226, 232, 240, 0.1);
     }
     .nav-tab-active {
       position: relative;
-      background: linear-gradient(180deg, rgba(37, 99, 235, 0.28) 0%, rgba(14, 165, 233, 0.08) 100%);
-      border: 1px solid rgba(96, 165, 250, 0.38);
-      color: #E0F2FE;
-      box-shadow: 0 4px 20px -4px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.42) 0%, rgba(15, 23, 42, 0.85) 100%);
+      border: 1px solid rgba(148, 197, 255, 0.42);
+      color: #F8FAFC;
+      box-shadow: 0 6px 18px -6px rgba(30, 64, 175, 0.42), inset 0 1px 0 rgba(226, 232, 240, 0.24);
     }
     .nav-tab-active::before {
       content: "";
       position: absolute;
       top: 0;
-      left: 22%;
-      right: 22%;
+      left: 20%;
+      right: 20%;
       height: 2px;
       border-radius: 0 0 9999px 9999px;
-      background: linear-gradient(90deg, transparent 0%, #38BDF8 50%, transparent 100%);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      background: linear-gradient(90deg, transparent 0%, #CBD5E1 35%, #60A5FA 50%, #CBD5E1 65%, transparent 100%);
     }
     .app-input {
-      background: rgba(5, 10, 22, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      background: #050a15;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
     }
     .app-input:hover:not(:focus) {
-      border-color: rgba(148, 163, 184, 0.3);
+      border-color: rgba(203, 213, 225, 0.36);
     }
     .app-input:focus {
-      border-color: rgba(56, 189, 248, 0.72);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(56, 189, 248, 0.14);
+      border-color: rgba(147, 197, 253, 0.75);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(59, 130, 246, 0.16);
       outline: none;
     }
     .card-glow-blue {
       position: relative;
-      background-image: radial-gradient(ellipse at 14% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 56%), linear-gradient(155deg, rgba(11, 22, 48, 0.88) 0%, rgba(5, 10, 22, 0.94) 100%);
-      box-shadow: 0 20px 44px -18px rgba(37, 99, 235, 0.34), 0 0 0 1px rgba(96, 165, 250, 0.28), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+      background-image: radial-gradient(ellipse at 12% 0%, rgba(96, 165, 250, 0.14) 0%, transparent 56%), linear-gradient(160deg, #111d38 0%, #081021 100%);
+      box-shadow: 0 18px 36px -20px rgba(30, 64, 175, 0.36), 0 0 0 1px rgba(147, 197, 253, 0.26), inset 0 1px 0 rgba(226, 232, 240, 0.22);
     }
     .card-glow-emerald {
       position: relative;
-      background-image: radial-gradient(ellipse at 14% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 56%), linear-gradient(155deg, rgba(8, 28, 34, 0.86) 0%, rgba(5, 10, 22, 0.95) 100%);
-      box-shadow: 0 20px 44px -18px rgba(16, 185, 129, 0.28), 0 0 0 1px rgba(52, 211, 153, 0.32), inset 0 1px 0 rgba(167, 243, 208, 0.18);
+      background-image: radial-gradient(ellipse at 12% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 56%), linear-gradient(160deg, #0d2128 0%, #070e1b 100%);
+      box-shadow: 0 18px 36px -20px rgba(16, 185, 129, 0.24), 0 0 0 1px rgba(52, 211, 153, 0.28), inset 0 1px 0 rgba(209, 250, 229, 0.16);
     }
     .card-glow-amber {
       position: relative;
-      background-image: radial-gradient(ellipse at 14% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 56%), linear-gradient(155deg, rgba(28, 22, 14, 0.84) 0%, rgba(5, 10, 22, 0.95) 100%);
-      box-shadow: 0 20px 44px -18px rgba(245, 158, 11, 0.24), 0 0 0 1px rgba(251, 191, 36, 0.32), inset 0 1px 0 rgba(253, 230, 138, 0.16);
+      background-image: radial-gradient(ellipse at 12% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 56%), linear-gradient(160deg, #1b1815 0%, #070d1b 100%);
+      box-shadow: 0 18px 36px -20px rgba(245, 158, 11, 0.22), 0 0 0 1px rgba(251, 191, 36, 0.3), inset 0 1px 0 rgba(254, 243, 199, 0.16);
     }
     .card-glow-red {
       position: relative;
-      background-image: radial-gradient(ellipse at 14% 0%, rgba(248, 113, 113, 0.11) 0%, transparent 56%), linear-gradient(155deg, rgba(22, 14, 34, 0.88) 0%, rgba(6, 9, 20, 0.94) 100%);
-      box-shadow: 0 20px 44px -18px rgba(220, 38, 38, 0.28), 0 0 0 1px rgba(248, 113, 113, 0.24), inset 0 1px 0 rgba(254, 202, 202, 0.16);
+      background-image: radial-gradient(ellipse at 12% 0%, rgba(248, 113, 113, 0.11) 0%, transparent 56%), linear-gradient(160deg, #1c1324 0%, #070b18 100%);
+      box-shadow: 0 18px 36px -20px rgba(185, 28, 28, 0.26), 0 0 0 1px rgba(248, 113, 113, 0.24), inset 0 1px 0 rgba(254, 202, 202, 0.14);
     }
-    .kpi-num-blue { text-shadow: 0 0 22px rgba(59, 130, 246, 0.38); }
-    .kpi-num-red { text-shadow: 0 0 22px rgba(248, 113, 113, 0.34); }
+    .kpi-num-blue { text-shadow: 0 0 18px rgba(96, 165, 250, 0.28); }
+    .kpi-num-red { text-shadow: 0 0 18px rgba(248, 113, 113, 0.26); }
     .btn-shimmer { position: relative; overflow: hidden; isolation: isolate; }
-    .btn-shimmer::after {
-      content: "";
-      position: absolute;
-      inset: -40% auto -40% 0;
-      width: 44%;
-      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
-      pointer-events: none;
-      z-index: 1;
-      will-change: transform;
-      animation: btnShimmer 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    .btn-shimmer:disabled::after { animation: none; opacity: 0; }
-    .btn-shimmer > * { position: relative; z-index: 2; }
     .btn-dual-alert {
       position: relative;
       background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0284c7 100%);
       border: 1px solid rgba(125, 211, 252, 0.72);
-      box-shadow:
-        0 0 26px rgba(37, 99, 235, 0.55),
-        0 0 14px rgba(16, 185, 129, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 22px rgba(37, 99, 235, 0.48), 0 0 12px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .btn-dual-alert::before {
       content: "";
@@ -242,49 +212,35 @@
       background: linear-gradient(135deg, #0d9488 0%, #10b981 52%, #06b6d4 100%);
       pointer-events: none;
       will-change: opacity;
-      animation: dualToneFlash 1.7s ease-in-out infinite;
+      animation: dualToneFlash 1.8s ease-in-out infinite;
     }
-    .btn-dual-alert::after {
-      width: 52%;
-      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
-      animation-duration: 2.2s;
-    }
+    .btn-dual-alert > * { position: relative; z-index: 1; }
     .btn-dual-alert:hover:not(:disabled) {
       border-color: rgba(167, 243, 208, 0.85);
-      box-shadow:
-        0 0 36px rgba(14, 165, 233, 0.72),
-        0 0 22px rgba(16, 185, 129, 0.62),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 30px rgba(14, 165, 233, 0.65), 0 0 18px rgba(16, 185, 129, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.42);
       transform: translateY(-1px);
     }
     .nav-msg-unread {
       position: relative;
       overflow: hidden;
       isolation: isolate;
-      background: linear-gradient(135deg, rgba(29, 78, 216, 0.72) 0%, rgba(14, 165, 233, 0.65) 100%);
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.78) 0%, rgba(14, 165, 233, 0.7) 100%);
       border: 1px solid rgba(125, 211, 252, 0.78);
       color: #ffffff !important;
-      box-shadow:
-        0 0 22px rgba(37, 99, 235, 0.55),
-        0 0 12px rgba(16, 185, 129, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
     .nav-msg-unread::before {
       content: "";
       position: absolute;
       inset: 0;
       z-index: 0;
-      background: linear-gradient(135deg, rgba(13, 148, 136, 0.78) 0%, rgba(16, 185, 129, 0.72) 55%, rgba(6, 182, 212, 0.75) 100%);
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.8) 0%, rgba(16, 185, 129, 0.74) 55%, rgba(6, 182, 212, 0.75) 100%);
       pointer-events: none;
       will-change: opacity;
-      animation: dualToneFlash 1.5s ease-in-out infinite;
+      animation: dualToneFlash 1.6s ease-in-out infinite;
     }
     .nav-msg-unread > * { position: relative; z-index: 1; }
-    @keyframes nowWhitePulse {
-      0%, 100% { opacity: 0.74; }
-      50% { opacity: 1; }
-    }
-    .msg-card-now { border-color: rgba(255, 255, 255, 0.74); box-shadow: 0 12px 32px -12px rgba(255, 255, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+    .msg-card-now { border-color: rgba(226, 232, 240, 0.65); box-shadow: 0 10px 26px -12px rgba(226, 232, 240, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.26); }
     .msg-now-badge {
       position: relative;
       overflow: hidden;
@@ -292,129 +248,112 @@
       align-items: center;
       justify-content: center;
       padding: 2px 10px;
-      border-radius: 8px;
+      border-radius: 6px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: #ffffff;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(226, 232, 240, 0.14) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.55), 0 0 26px rgba(224, 242, 254, 0.28);
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+      background: linear-gradient(135deg, rgba(226, 232, 240, 0.24) 0%, rgba(148, 163, 184, 0.16) 100%);
+      border: 1px solid rgba(226, 232, 240, 0.72);
       will-change: opacity;
-      animation: nowWhitePulse 1.6s ease-in-out infinite;
-    }
-    .msg-now-badge::after {
-      content: "";
-      position: absolute;
-      inset: -20% auto -20% 0;
-      width: 50%;
-      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
-      will-change: transform;
-      animation: btnShimmer 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: nowWhitePulse 1.7s ease-in-out infinite;
     }
     .btn-glow-blue {
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 52%, #0284c7 100%);
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      box-shadow: 0 10px 26px -6px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 52%, #0369a1 100%);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 8px 20px -6px rgba(30, 64, 175, 0.55), inset 0 1px 0 rgba(226, 232, 240, 0.28);
     }
     .btn-glow-blue:hover:not(:disabled) {
-      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 52%, #0ea5e9 100%);
-      border-color: rgba(147, 197, 253, 0.7);
-      box-shadow: 0 14px 32px -6px rgba(56, 189, 248, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #0284c7 100%);
+      border-color: rgba(191, 219, 254, 0.72);
+      box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.36);
       transform: translateY(-1px);
     }
     .btn-glow-sky {
-      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #0284c7 100%);
-      border: 1px solid rgba(125, 211, 252, 0.68);
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 55%, #0ea5e9 100%);
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      box-shadow: 0 8px 22px -6px rgba(14, 165, 233, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.34);
     }
     .btn-glow-sky:hover:not(:disabled) {
-      box-shadow: 0 0 38px rgba(56, 189, 248, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      box-shadow: 0 12px 26px -6px rgba(56, 189, 248, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.42);
       transform: translateY(-1px);
     }
     .btn-glow-red {
-      background: linear-gradient(135deg, #dc2626 0%, #e11d48 100%);
-      border: 1px solid rgba(252, 165, 165, 0.42);
-      box-shadow: 0 10px 26px -6px rgba(220, 38, 38, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, #b91c1c 0%, #be123c 100%);
+      border: 1px solid rgba(252, 165, 165, 0.4);
+      box-shadow: 0 8px 20px -6px rgba(185, 28, 28, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .btn-glow-red:hover:not(:disabled) {
-      background: linear-gradient(135deg, #ef4444 0%, #f43f5e 100%);
-      border-color: rgba(254, 202, 202, 0.65);
-      box-shadow: 0 14px 30px -6px rgba(244, 63, 94, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      background: linear-gradient(135deg, #dc2626 0%, #e11d48 100%);
+      border-color: rgba(254, 202, 202, 0.62);
+      box-shadow: 0 12px 24px -6px rgba(220, 38, 38, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.3);
       transform: translateY(-1px);
     }
     .btn-glow-amber {
-      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-      border: 1px solid rgba(253, 230, 138, 0.55);
-      box-shadow: 0 10px 26px -6px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      border: 1px solid rgba(253, 230, 138, 0.52);
+      box-shadow: 0 8px 20px -6px rgba(217, 119, 6, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .btn-glow-amber:hover:not(:disabled) {
-      background: linear-gradient(135deg, #fbbf24 0%, #fcd34d 100%);
-      box-shadow: 0 14px 30px -6px rgba(251, 191, 36, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      box-shadow: 0 12px 24px -6px rgba(245, 158, 11, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.42);
       transform: translateY(-1px);
     }
     .btn-glow-emerald {
-      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-      border: 1px solid rgba(167, 243, 208, 0.65);
-      box-shadow: 0 10px 26px -6px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      border: 1px solid rgba(167, 243, 208, 0.55);
+      box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .btn-glow-emerald:hover:not(:disabled) {
-      background: linear-gradient(135deg, #34d399 0%, #6ee7b7 100%);
-      box-shadow: 0 14px 30px -6px rgba(52, 211, 153, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
       transform: translateY(-1px);
     }
     .btn-glass-ghost {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(9, 14, 28, 0.9) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #162238 0%, #0d1527 100%);
+      border: 1px solid rgba(203, 213, 225, 0.22);
+      box-shadow: inset 0 1px 0 rgba(226, 232, 240, 0.12);
     }
     .btn-glass-ghost:hover:not(:disabled) {
-      border-color: rgba(96, 165, 250, 0.45);
-      box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, #1e2d48 0%, #111c33 100%);
+      border-color: rgba(203, 213, 225, 0.44);
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.65), inset 0 1px 0 rgba(226, 232, 240, 0.2);
     }
     .ban-alert-badge {
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.34) 0%, rgba(153, 27, 27, 0.56) 100%);
-      border: 1px solid rgba(248, 113, 113, 0.62);
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.38) 0%, rgba(127, 29, 29, 0.6) 100%);
+      border: 1px solid rgba(248, 113, 113, 0.58);
       color: #fecaca;
-      box-shadow: 0 0 16px -2px rgba(239, 68, 68, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    .wolf-emboss {
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
-    }
-    .wolf-emboss-hero {
-      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.9));
-      will-change: transform;
-      animation: wolfFloat 5.2s ease-in-out infinite;
-    }
+    .wolf-emboss { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.88)); }
+    .wolf-emboss-hero { filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.9)); }
     @media (prefers-reduced-motion: reduce) {
-      .anim-glass, .anim-dropdown, .anim-drawer, .wolf-emboss-hero, .btn-shimmer::after, .btn-dual-alert::before, .nav-msg-unread::before, .msg-now-badge, .msg-now-badge::after { animation: none !important; }
+      .anim-glass, .anim-dropdown, .anim-drawer, .btn-dual-alert::before, .nav-msg-unread::before, .msg-now-badge { animation: none !important; }
       button:hover:not(:disabled) { transform: none !important; }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #040711; }
+    ::-webkit-scrollbar-track { background: #030712; }
     ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
-<body class="min-h-screen text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body class="min-h-screen text-slate-100 antialiased selection:bg-blue-700 selection:text-white">
   <svg aria-hidden="true" class="bg-diagonal-canvas" viewBox="0 0 100 100" preserveAspectRatio="none">
     <defs>
       <linearGradient id="emboss-upper-plane" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#040711" />
-        <stop offset="100%" stop-color="#070E1E" />
+        <stop offset="0%" stop-color="#030712" />
+        <stop offset="100%" stop-color="#071024" />
       </linearGradient>
       <linearGradient id="emboss-lower-plane" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#09152E" />
-        <stop offset="100%" stop-color="#060D1E" />
+        <stop offset="0%" stop-color="#0a1630" />
+        <stop offset="100%" stop-color="#050b18" />
       </linearGradient>
     </defs>
     <rect x="0" y="0" width="100" height="100" fill="url(#emboss-upper-plane)" />
     <polygon points="0,34 42,46 58,54 100,66 100,100 0,100" fill="url(#emboss-lower-plane)" />
-    <polyline points="-2,34.4 42,46.4 58,54.4 102,66.4" fill="none" stroke="rgba(0, 0, 0, 0.55)" stroke-width="3.2" vector-effect="non-scaling-stroke" />
-    <polyline points="0,34 42,46 58,54 100,66" fill="none" stroke="rgba(148, 197, 255, 0.075)" stroke-width="1" vector-effect="non-scaling-stroke" />
+    <polyline points="-2,34.4 42,46.4 58,54.4 102,66.4" fill="none" stroke="rgba(0, 0, 0, 0.65)" stroke-width="3.2" vector-effect="non-scaling-stroke" />
+    <polyline points="0,34 42,46 58,54 100,66" fill="none" stroke="rgba(203, 213, 225, 0.14)" stroke-width="1" vector-effect="non-scaling-stroke" />
   </svg>
-  <canvas id="bg-starfield" aria-hidden="true" class="bg-space-canvas"></canvas>
   <div aria-hidden="true" class="bg-veil-layer"></div>
   <div id="app" class="relative z-10 min-h-screen"></div>
 
@@ -488,10 +427,11 @@
         activeMarketLines: [],
         activeMarketLoading: false,
         activeMarketCopied: false,
-        errorMarketModalOpen: false,
-        errorMarketItems: [],
-        errorMarketLoading: false,
-        errorMarketCopied: false,
+        openCredsIds: {},
+        credCopiedKey: null,
+        pwdEditInputs: {},
+        pwdSavingId: null,
+        pwdFeedback: {},
         loading: false,
         actionBusy: false,
         copyBusy: false,
@@ -970,15 +910,12 @@
         if (!state.activeMarketModalOpen) return "";
         const lines = state.activeMarketLines || [];
         return `
-          <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md anim-fade-in" role="dialog" aria-modal="true">
-            <div class="w-full max-w-2xl rounded-3xl border border-blue-500/45 bg-[#060c1d] shadow-[0_20px_60px_rgba(0,0,0,0.85)] p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
-              <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.9)] animate-pulse"></span>
-                  <div>
-                    <h3 class="font-display text-base sm:text-lg font-bold text-white">الحسابات النشطة المرفوعة من النظام</h3>
-                    <p class="text-[11px] text-slate-400">إجمالي الحسابات الشغالة حالياً في السوق: <strong class="text-blue-300 font-mono">${lines.length}</strong> حساب</p>
-                  </div>
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#02050d]/88 anim-glass" role="dialog" aria-modal="true">
+            <div class="w-full max-w-2xl rounded-2xl border border-slate-400/28 glass-surface shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-400/15 pb-3">
+                <div>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-slate-100">الحسابات النشطة المرفوعة من النظام</h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">إجمالي الحسابات الشغالة حالياً في السوق: <strong class="text-blue-300 font-mono">${lines.length}</strong> حساب</p>
                 </div>
                 <button type="button" data-action="close-active-market-modal" class="rounded-xl p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-colors">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -995,67 +932,16 @@
                 <div class="space-y-2.5 flex-1 flex flex-col min-h-0">
                   <div class="flex items-center justify-between text-xs text-slate-400">
                     <span>الخطوط كاملة بتنسيق <strong class="text-blue-300 font-mono" dir="ltr">number:password:token</strong></span>
-                    <button type="button" data-action="copy-active-market-lines" class="inline-flex items-center gap-1.5 rounded-xl btn-shimmer btn-glow-blue px-4 py-1.5 text-xs font-bold text-white cursor-pointer">
+                    <button type="button" data-action="copy-active-market-lines" class="inline-flex items-center gap-1.5 rounded-xl btn-glow-blue px-4 py-1.5 text-xs font-bold text-white cursor-pointer">
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                       <span>${state.activeMarketCopied ? "تم النسخ بنجاح!" : "نسخ جميع الخطوط"}</span>
                     </button>
                   </div>
-                  <textarea readonly rows="12" dir="ltr" class="w-full flex-1 min-h-[260px] rounded-2xl app-input p-4 font-mono text-xs sm:text-sm leading-6 text-slate-100 placeholder:text-slate-500 resize-none select-all focus:ring-1 focus:ring-blue-500 border border-slate-700/80 bg-[#040814]/90">${esc(lines.join("\n"))}</textarea>
+                  <textarea readonly rows="12" dir="ltr" class="w-full flex-1 min-h-[260px] rounded-2xl app-input p-4 font-mono text-xs sm:text-sm leading-6 text-slate-100 placeholder:text-slate-500 resize-none select-all focus:ring-1 focus:ring-blue-500 border border-slate-400/20 bg-[#050a15]">${esc(lines.join("\n"))}</textarea>
                 </div>
               `}
-              <div class="flex justify-end pt-2 border-t border-slate-800/80">
+              <div class="flex justify-end pt-2 border-t border-slate-400/15">
                 <button type="button" data-action="close-active-market-modal" class="rounded-xl btn-glass-ghost px-5 py-2.5 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">إغلاق</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderErrorMarketModal() {
-        if (!state.errorMarketModalOpen) return "";
-        const items = state.errorMarketItems || [];
-        return `
-          <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md anim-fade-in" role="dialog" aria-modal="true">
-            <div class="w-full max-w-2xl rounded-3xl border border-amber-500/45 bg-[#060c1d] shadow-[0_20px_60px_rgba(0,0,0,0.85)] p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
-              <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)] animate-pulse"></span>
-                  <div>
-                    <h3 class="font-display text-base sm:text-lg font-bold text-white">حسابات أخطاء البروكسي / الوميض</h3>
-                    <p class="text-[11px] text-slate-400">الحسابات المتوقفة مؤقتاً لرفعها يدوياً أو إعادة محاولة رفعها: <strong class="text-amber-300 font-mono">${items.length}</strong> حساب</p>
-                  </div>
-                </div>
-                <button type="button" data-action="close-error-market-modal" class="rounded-xl p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-colors">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-              </div>
-              ${state.errorMarketLoading ? `
-                <div class="py-14 text-center text-slate-400 space-y-3">
-                  <svg class="w-8 h-8 mx-auto animate-spin text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
-                  <p class="text-xs font-semibold text-slate-300">جارٍ جلب الحسابات المتوقفة من قاعدة البيانات...</p>
-                </div>
-              ` : items.length === 0 ? `
-                <div class="py-12 text-center text-slate-400 text-sm">لا توجد حسابات بأخطاء بروكسي حالياً.</div>
-              ` : `
-                <div class="space-y-3 flex-1 flex flex-col min-h-0">
-                  <div class="flex items-center justify-between text-xs text-slate-400">
-                    <span>الخطوط كاملة بتنسيق <strong class="text-amber-300 font-mono" dir="ltr">number:password:token</strong></span>
-                    <button type="button" data-action="copy-error-market-lines" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400 cursor-pointer">
-                      <span>${state.errorMarketCopied ? "تم النسخ بنجاح!" : "نسخ جميع الخطوط"}</span>
-                    </button>
-                  </div>
-                  <div class="flex-1 min-h-[200px] max-h-[340px] overflow-y-auto space-y-2 rounded-2xl border border-slate-800 bg-[#040814]/90 p-3">
-                    ${items.map((it) => `
-                      <div class="rounded-xl border border-slate-800/90 bg-[#080f22]/90 px-3 py-2 space-y-1">
-                        <p class="font-mono text-xs text-slate-100 break-all" dir="ltr">${esc(it.rawLine)}</p>
-                        ${it.marketError ? `<p class="text-[11px] text-amber-300/90">${esc(it.marketError)}</p>` : ""}
-                      </div>
-                    `).join("")}
-                  </div>
-                </div>
-              `}
-              <div class="flex justify-end pt-2 border-t border-slate-800/80">
-                <button type="button" data-action="close-error-market-modal" class="rounded-xl btn-glass-ghost px-5 py-2.5 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">إغلاق</button>
               </div>
             </div>
           </div>
@@ -1066,16 +952,19 @@
         return `
           <div class="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden">
             <div class="relative w-full max-w-md anim-glass">
-              <div class="flex flex-col items-center text-center mb-5">
-                ${renderWolfEmblem("w-28 h-28 sm:w-32 sm:h-32 wolf-emboss-hero")}
-                <h1 class="font-mono text-xl sm:text-2xl font-bold tracking-[0.26em] text-slate-100 uppercase mt-1 drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">AMR VK</h1>
+              <div class="flex flex-col items-center text-center mb-6">
+                <div class="relative inline-flex items-center justify-center rounded-2xl border border-slate-400/20 bg-gradient-to-b from-[#111e38] to-[#070e1d] px-6 py-4 shadow-[0_18px_36px_-18px_rgba(0,0,0,0.9)]">
+                  ${renderWolfEmblem("w-24 h-24 sm:w-28 sm:h-28 wolf-emboss-hero")}
+                </div>
+                <h1 class="font-mono text-xl sm:text-2xl font-bold tracking-[0.28em] text-slate-100 uppercase mt-3 drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">AMR VK</h1>
+                <div class="w-20 h-[1px] mt-2 bg-gradient-to-r from-transparent via-slate-400/45 to-transparent"></div>
               </div>
-              <div class="rounded-2xl border border-slate-700/50 glass-surface p-6 sm:p-8">
+              <div class="rounded-2xl border border-slate-400/20 glass-surface p-6 sm:p-8">
 
                 ${!state.pendingPrimaryName ? `
-                  <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-[#040813]/92 p-1.5 border border-slate-800/80 shadow-inner mb-6">
-                    <button type="button" data-action="switch-auth" data-tab="login" class="rounded-lg py-2.5 text-sm font-semibold cursor-pointer ${state.loginTab === "login" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}">تسجيل الدخول</button>
-                    <button type="button" data-action="switch-auth" data-tab="delegate" class="rounded-lg py-2.5 text-sm font-semibold cursor-pointer ${state.loginTab === "delegate" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}">رمز التفويض</button>
+                  <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-[#040813] p-1.5 border border-slate-400/15 shadow-inner mb-6">
+                    <button type="button" data-action="switch-auth" data-tab="login" class="rounded-lg py-2.5 text-sm font-semibold cursor-pointer ${state.loginTab === "login" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/45"}">تسجيل الدخول</button>
+                    <button type="button" data-action="switch-auth" data-tab="delegate" class="rounded-lg py-2.5 text-sm font-semibold cursor-pointer ${state.loginTab === "delegate" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/45"}">رمز التفويض</button>
                   </div>
                 ` : ""}
 
@@ -1140,11 +1029,16 @@
 
       function renderStaticBannedCard(bannedCount) {
         return `
-          <section class="rounded-2xl border border-red-500/30 glass-surface card-glow-red p-5 sm:p-6 flex items-center justify-between gap-4 anim-glass">
-            <h2 class="font-display text-base sm:text-lg font-bold text-slate-100">الحسابات المحظورة</h2>
-            <div class="flex items-baseline gap-2 shrink-0">
-              <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-red-400 kpi-num-red tracking-tight">${bannedCount}</span>
-              <span class="text-xs sm:text-sm text-red-300/80 font-semibold">حساب</span>
+          <section class="rounded-2xl border border-red-400/25 card-glow-red p-5 sm:p-6 flex items-center justify-between gap-4 anim-glass">
+            <div>
+              <h2 class="font-display text-xs sm:text-sm font-semibold text-slate-300">الحسابات المحظورة</h2>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-red-400 kpi-num-red tracking-tight">${bannedCount}</span>
+                <span class="text-xs sm:text-sm text-slate-400 font-medium">حساب</span>
+              </div>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-slate-900/90 border border-red-400/30 flex items-center justify-center shrink-0 text-red-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
             </div>
           </section>
         `;
@@ -1152,23 +1046,23 @@
 
       function renderMessagesFeedHtml(messages, freshIds = []) {
         if (!messages || messages.length === 0) {
-          return `<div class="rounded-2xl border border-slate-700/55 glass-surface p-10 text-center"><p class="text-sm text-slate-300 font-medium">لا توجد رسائل واردة حالياً</p></div>`;
+          return `<div class="rounded-2xl border border-slate-400/18 glass-surface p-10 text-center"><p class="text-sm text-slate-300 font-medium">لا توجد رسائل واردة حالياً</p></div>`;
         }
         const freshSet = new Set(Array.isArray(freshIds) ? freshIds : []);
         return `<div class="space-y-3">${messages.map((m) => {
           const isNow = freshSet.has(m.id);
           const isAutoDeduct = m.messageType === "auto_deduct";
           return `
-            <div class="rounded-2xl border glass-surface p-5 space-y-2.5 ${isNow ? "msg-card-now" : isAutoDeduct ? "border-red-500/40" : "border-blue-500/30"}">
+            <div class="fast-card rounded-2xl border glass-surface p-5 space-y-2.5 ${isNow ? "msg-card-now" : isAutoDeduct ? "border-red-400/35" : "border-slate-400/20"}">
               ${isNow ? `<div><span class="msg-now-badge">الآن</span></div>` : ""}
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="rounded-lg px-2.5 py-0.5 text-[11px] font-bold ${isAutoDeduct ? "ban-alert-badge" : m.messageType === "broadcast" ? "bg-sky-950/60 border border-sky-500/35 text-sky-300" : "bg-blue-950/60 border border-blue-500/35 text-blue-300"}">
+                <span class="rounded-lg px-2.5 py-0.5 text-[11px] font-bold ${isAutoDeduct ? "ban-alert-badge" : m.messageType === "broadcast" ? "bg-slate-800/80 border border-slate-400/30 text-slate-200" : "bg-blue-950/70 border border-blue-400/35 text-blue-200"}">
                   ${isAutoDeduct ? "حظر" : esc(m.senderName || "الإدارة")}
                 </span>
                 <span class="text-[11px] font-mono text-slate-400" dir="ltr">${esc(formatDateTimeAr(m.createdAt))}</span>
               </div>
-              ${!isAutoDeduct && m.title ? `<h3 class="font-display text-sm sm:text-base font-bold text-white">${esc(m.title)}</h3>` : ""}
-              <p class="text-sm sm:text-base text-slate-100 leading-relaxed whitespace-pre-wrap">${esc(toWesternDigits(m.body))}</p>
+              ${!isAutoDeduct && m.title ? `<h3 class="font-display text-sm sm:text-base font-bold text-slate-100">${esc(m.title)}</h3>` : ""}
+              <p class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-wrap">${esc(toWesternDigits(m.body))}</p>
             </div>
           `;
         }).join("")}</div>`;
@@ -1183,64 +1077,66 @@
         const unread = state.unreadMessagesCount || 0;
 
         return `
-          ${renderEmployeeHeader(name)}
-          <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-28 space-y-4">
-            ${state.error ? `<div class="rounded-xl border border-amber-500/30 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">${esc(state.error)}</div>` : ""}
+          ${renderEmployeeHeader(name, "max-w-4xl")}
+          <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28 space-y-5">
+            ${state.error ? `<div class="rounded-xl border border-amber-500/35 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">${esc(state.error)}</div>` : ""}
 
             ${state.primaryTab === "accounts" ? `
-              <section class="rounded-2xl border border-blue-500/30 glass-surface card-glow-blue p-5 sm:p-6 flex items-center justify-between gap-4 anim-glass">
-                <p class="font-display text-base sm:text-lg font-bold text-slate-100">إجمالي الحسابات</p>
-                <div class="flex items-baseline gap-2 shrink-0">
-                  <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-blue-400 kpi-num-blue tracking-tight">${d ? d.totalBalance : "—"}</span>
-                  <span class="text-xs sm:text-sm text-blue-300/80 font-semibold">حساب</span>
-                </div>
-              </section>
-
-              ${renderStaticBannedCard(bannedCount)}
-
-              <form id="upload-accounts-form" class="rounded-2xl border border-slate-700/50 glass-surface p-4 sm:p-6 space-y-4 anim-glass">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 anim-glass">
+                <section class="rounded-2xl border border-blue-400/25 card-glow-blue p-5 sm:p-6 flex items-center justify-between gap-4">
                   <div>
-                    <h2 class="font-display text-base sm:text-lg font-bold text-white">إرسال الحسابات</h2>
-                    <p class="font-mono text-xs text-blue-300 mt-0.5" dir="ltr">number:password:token</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-300">إجمالي الحسابات</p>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                      <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-blue-300 kpi-num-blue tracking-tight">${d ? d.totalBalance : "—"}</span>
+                      <span class="text-xs sm:text-sm text-slate-400 font-medium">حساب</span>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2 text-xs text-slate-400">
-                    <span id="upload-line-count" class="tabular-nums font-semibold text-slate-300"></span>
-                    <button type="button" data-action="paste-upload" class="inline-flex items-center gap-1.5 rounded-xl btn-glass-ghost px-3 py-1.5 text-xs font-medium text-blue-300 hover:text-white cursor-pointer">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></svg>
+                  <div class="w-11 h-11 rounded-xl bg-slate-900/90 border border-blue-400/30 flex items-center justify-center shrink-0 text-blue-300">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  </div>
+                </section>
+
+                ${renderStaticBannedCard(bannedCount)}
+              </div>
+
+              <form id="upload-accounts-form" class="rounded-2xl border border-slate-400/18 glass-surface p-4 sm:p-6 space-y-4 anim-glass">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-400/12">
+                  <div>
+                    <h2 class="font-display text-base sm:text-lg font-bold text-slate-100">إرسال الحسابات</h2>
+                    <p class="font-mono text-xs text-slate-400 mt-0.5" dir="ltr">number:password:token</p>
+                  </div>
+                  <div class="flex items-center gap-2.5 text-xs text-slate-400">
+                    <span id="upload-line-count" class="tabular-nums font-semibold text-slate-200"></span>
+                    <button type="button" data-action="paste-upload" class="inline-flex items-center gap-1.5 rounded-xl btn-glass-ghost px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-white cursor-pointer">
+                      <svg class="w-3.5 h-3.5 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></svg>
                       <span>لصق</span>
                     </button>
-                    ${state.uploadText ? `<button type="button" data-action="clear-upload" class="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 cursor-pointer">مسح</button>` : ""}
+                    ${state.uploadText ? `<button type="button" data-action="clear-upload" class="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs text-slate-400 hover:bg-slate-800/80 hover:text-slate-100 cursor-pointer">مسح</button>` : ""}
                   </div>
                 </div>
                 <textarea id="upload-textarea" rows="9" dir="ltr" class="w-full min-h-[210px] rounded-xl app-input px-3.5 sm:px-4 py-3 font-mono text-xs sm:text-sm leading-7 text-slate-100 placeholder:text-slate-600 text-left resize-y" placeholder="48459078634:3hQAS2t5XPoU&TVGO:vk1.a...&#10;48459078635:9kLM2p8XQoR&UVHP:vk1.a...">${esc(state.uploadText)}</textarea>
-                <div id="upload-feedback">${state.uploadFeedback ? `<div class="rounded-xl border ${state.uploadFeedback.ok ? "border-emerald-500/30 bg-emerald-950/35 text-emerald-200" : "border-red-500/30 bg-red-950/40 text-red-200"} px-3.5 py-2.5 text-xs">${esc(state.uploadFeedback.text)}</div>` : ""}</div>
+                <div id="upload-feedback">${state.uploadFeedback ? `<div class="rounded-xl border ${state.uploadFeedback.ok ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-200" : "border-red-500/35 bg-red-950/40 text-red-200"} px-3.5 py-2.5 text-xs">${esc(state.uploadFeedback.text)}</div>` : ""}</div>
                 <div class="flex justify-end">
-                  <button type="submit" ${state.uploadSubmitting ? "disabled" : ""} class="w-full sm:w-auto rounded-xl btn-shimmer btn-glow-blue px-6 py-3 text-sm font-semibold text-white disabled:opacity-55 cursor-pointer">${state.uploadSubmitting ? "جارٍ الإرسال..." : "إرسال الحسابات"}</button>
+                  <button type="submit" ${state.uploadSubmitting ? "disabled" : ""} class="w-full sm:w-auto rounded-xl btn-glow-blue px-6 py-3 text-sm font-semibold text-white disabled:opacity-55 cursor-pointer">${state.uploadSubmitting ? "جارٍ الإرسال..." : "إرسال الحسابات"}</button>
                 </div>
               </form>
 
-              <section class="rounded-2xl border border-slate-700/50 glass-surface overflow-hidden anim-glass">
-                <button type="button" data-action="toggle-subs" class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-right hover:bg-slate-800/30 cursor-pointer">
-                  <span class="block font-display text-sm font-bold text-slate-100">الموظفون المرتبطون</span>
+              <section class="rounded-2xl border border-slate-400/18 glass-surface overflow-hidden anim-glass">
+                <button type="button" data-action="toggle-subs" class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-right hover:bg-slate-800/35 cursor-pointer">
+                  <span class="block font-display text-sm sm:text-base font-bold text-slate-100">الموظفون المرتبطون</span>
                   <span class="text-xs font-semibold text-blue-300">${state.subsExpanded ? "▲ إخفاء" : "▼ عرض"}</span>
                 </button>
                 ${state.subsExpanded ? `
-                  <div class="border-t border-slate-800/80 px-5 sm:px-6 py-4 bg-[#070B14]/70">
+                  <div class="border-t border-slate-400/15 px-5 sm:px-6 py-3 bg-[#050a16]/90">
                     ${!d || !d.subEmployees || d.subEmployees.length === 0
-                      ? `<p class="text-sm text-slate-400 text-center py-3">لا يوجد موظفون مرتبطون حالياً</p>`
-                      : `<ul class="divide-y divide-slate-800/70">${d.subEmployees.map(s => `
+                      ? `<p class="text-sm text-slate-400 text-center py-4">لا يوجد موظفون مرتبطون حالياً</p>`
+                      : `<ul class="divide-y divide-slate-400/10">${d.subEmployees.map(s => `
                           <li class="py-3 flex items-center justify-between gap-3 text-sm">
-                            <span class="font-semibold text-slate-100 truncate">${esc(s.displayName)}</span>
-                            <div class="flex items-center gap-2 shrink-0">
-                              <span class="inline-flex items-baseline gap-1 rounded-lg border border-blue-500/25 bg-blue-950/30 px-2.5 py-1">
-                                <span class="tabular-nums text-base text-blue-400 font-extrabold">${s.count}</span>
-                                <span class="text-[11px] font-medium text-blue-300/80">حساب</span>
-                              </span>
-                              <span class="inline-flex items-baseline gap-1 rounded-lg border border-red-500/25 bg-red-950/30 px-2.5 py-1">
-                                <span class="tabular-nums text-base text-red-400 font-extrabold">${s.bannedCount ?? 0}</span>
-                                <span class="text-[11px] font-medium text-red-300/80">محظور</span>
-                              </span>
+                            <span class="font-display font-bold text-slate-100 truncate">${esc(s.displayName)}</span>
+                            <div class="flex items-center gap-2.5 text-xs sm:text-sm shrink-0 tabular-nums">
+                              <span class="font-bold text-blue-300">${s.count} حساب</span>
+                              <span class="text-slate-600" aria-hidden="true">/</span>
+                              <span class="font-bold text-red-400">${s.bannedCount ?? 0} محظور</span>
                             </div>
                           </li>`).join("")}</ul>`
                     }
@@ -1250,63 +1146,63 @@
             ` : ""}
 
             ${state.primaryTab === "stats" ? `
-              <section class="space-y-4 anim-glass">
-                <h2 class="font-display text-xl font-bold text-white">الإحصائيات</h2>
+              <section class="space-y-5 anim-glass">
+                <h2 class="font-display text-xl font-bold text-slate-100">الإحصائيات</h2>
                 ${d ? `
-                  <div class="rounded-2xl border border-blue-500/35 glass-surface p-5 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-display text-sm font-bold text-blue-300">الدورة الحالية</span>
-                      <span class="rounded-lg bg-blue-600/25 border border-blue-500/35 px-2.5 py-0.5 text-[11px] font-semibold text-blue-200">نشطة</span>
+                  <div class="rounded-2xl border border-blue-400/25 glass-surface p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-400/12">
+                      <span class="font-display text-sm sm:text-base font-bold text-slate-100">الدورة الحالية</span>
+                      <span class="text-xs font-semibold text-blue-300">نشطة</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2.5">
-                      <div class="kpi-tile rounded-xl border border-blue-500/25 bg-[#070B14]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">الإجمالي</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400 mt-1">${d.totalBalance}</p>
+                    <div class="grid grid-cols-3 divide-x divide-x-reverse divide-slate-400/15 text-center">
+                      <div class="px-2">
+                        <p class="text-[11px] sm:text-xs text-slate-400">الإجمالي</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-blue-300 mt-1">${d.totalBalance}</p>
                       </div>
-                      <div class="kpi-tile rounded-xl border border-slate-700/70 bg-[#070B14]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">حساباتي</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-slate-100 mt-1">${d.ownCount}</p>
+                      <div class="px-2">
+                        <p class="text-[11px] sm:text-xs text-slate-400">حساباتي</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-slate-100 mt-1">${d.ownCount}</p>
                       </div>
-                      <div class="kpi-tile rounded-xl border border-red-500/25 bg-[#070B14]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">المحظورة</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-400 mt-1">${d.bannedCount}</p>
+                      <div class="px-2">
+                        <p class="text-[11px] sm:text-xs text-slate-400">المحظورة</p>
+                        <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-red-400 mt-1">${d.bannedCount}</p>
                       </div>
                     </div>
                   </div>
                 ` : ""}
                 ${batches.length === 0 ? `
-                  <div class="rounded-2xl border border-slate-700/55 glass-surface p-10 text-center">
+                  <div class="rounded-2xl border border-slate-400/18 glass-surface p-10 text-center">
                     <p class="text-sm text-slate-300 font-medium">لا توجد دفعات محفوظة بعد</p>
                   </div>
-                ` : `<div class="space-y-3">${batches.map((b, idx) => `
-                  <div class="rounded-2xl border border-slate-700/60 glass-surface p-5 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="rounded-lg border border-blue-500/35 bg-blue-950/40 px-3 py-1 text-xs font-bold text-blue-200 tabular-nums">دفعة #${batches.length - idx}</span>
+                ` : `<div class="space-y-3.5">${batches.map((b, idx) => `
+                  <div class="fast-card rounded-2xl border border-slate-400/18 glass-surface p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-400/12">
+                      <span class="font-display text-sm font-bold text-slate-100 tabular-nums">دفعة #${batches.length - idx}</span>
                       <span class="text-xs font-mono text-slate-400" dir="ltr">${esc(formatDateTimeAr(b.resetAt))}</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2.5">
-                      <div class="kpi-tile rounded-xl border border-blue-500/25 bg-[#070B14]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">إجمالي الدفعة</p>
-                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400 mt-1">${b.totalAccounts}</p>
+                    <div class="grid grid-cols-3 divide-x divide-x-reverse divide-slate-400/15 text-center">
+                      <div class="px-2">
+                        <p class="text-[11px] sm:text-xs text-slate-400">إجمالي الدفعة</p>
+                        <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-300 mt-1">${b.totalAccounts}</p>
                       </div>
-                      <div class="kpi-tile rounded-xl border border-slate-700/70 bg-[#070B14]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">حساباتي</p>
+                      <div class="px-2">
+                        <p class="text-[11px] sm:text-xs text-slate-400">حساباتي</p>
                         <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-slate-100 mt-1">${b.primaryOwnAccounts}</p>
                       </div>
-                      <div class="kpi-tile rounded-xl border border-red-500/25 bg-[#070B14]/85 p-3 text-center">
-                        <p class="text-[11px] text-slate-400">المحظورة</p>
+                      <div class="px-2">
+                        <p class="text-[11px] sm:text-xs text-slate-400">المحظورة</p>
                         <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-400 mt-1">${b.bannedCount}</p>
                       </div>
                     </div>
                     ${(b.subBreakdown || []).length > 0 ? `
-                      <div class="border-t border-slate-800/80 pt-3 flex flex-wrap gap-2">
+                      <div class="border-t border-slate-400/12 pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                         ${b.subBreakdown.map(sub => `
-                          <div class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#070B14]/80 px-3 py-1.5 text-xs">
+                          <div class="inline-flex items-center gap-1.5">
                             <span class="font-semibold text-slate-200">${esc(sub.displayName)}</span>
-                            <span class="text-slate-600">·</span>
-                            <span class="tabular-nums text-sm font-bold text-blue-400">${sub.count}</span>
-                            <span class="text-slate-600">/</span>
-                            <span class="tabular-nums text-sm font-bold text-red-400">${sub.bannedCount}</span>
+                            <span class="text-slate-600" aria-hidden="true">·</span>
+                            <span class="tabular-nums font-bold text-blue-300">${sub.count}</span>
+                            <span class="text-slate-600" aria-hidden="true">/</span>
+                            <span class="tabular-nums font-bold text-red-400">${sub.bannedCount}</span>
                           </div>
                         `).join("")}
                       </div>
@@ -1318,24 +1214,24 @@
 
             ${state.primaryTab === "messages" ? `
               <section class="space-y-4 anim-glass">
-                <h2 class="font-display text-xl font-bold text-white">الرسائل</h2>
+                <h2 class="font-display text-xl font-bold text-slate-100">الرسائل</h2>
                 ${renderMessagesFeedHtml(messages, state.freshMessageIds)}
               </section>
             ` : ""}
           </main>
 
           <nav aria-label="تنقل الموظف الأساسي" class="fixed bottom-0 inset-x-0 z-40 bottom-dock">
-            <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2.5 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
-              <button type="button" data-action="primary-tab" data-tab="accounts" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.primaryTab === "accounts" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
+            <div class="max-w-4xl mx-auto grid grid-cols-3 gap-2.5 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+              <button type="button" data-action="primary-tab" data-tab="accounts" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.primaryTab === "accounts" ? "nav-tab-active" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"}">
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
                 <span>الحسابات</span>
               </button>
-              <button type="button" data-action="primary-tab" data-tab="stats" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.primaryTab === "stats" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
+              <button type="button" data-action="primary-tab" data-tab="stats" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.primaryTab === "stats" ? "nav-tab-active" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"}">
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 <span>الإحصائيات</span>
               </button>
-              <button type="button" data-action="primary-tab" data-tab="messages" class="relative flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${unread > 0 && state.primaryTab !== "messages" ? "nav-msg-unread" : state.primaryTab === "messages" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
-                ${unread > 0 ? `<span class="absolute top-1.5 left-4 inline-flex items-center justify-center min-w-[19px] h-[19px] px-1 rounded-md bg-white text-[10px] font-black text-blue-700 shadow">${unread}</span>` : ""}
+              <button type="button" data-action="primary-tab" data-tab="messages" class="relative flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${unread > 0 && state.primaryTab !== "messages" ? "nav-msg-unread" : state.primaryTab === "messages" ? "nav-tab-active" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"}">
+                ${unread > 0 ? `<span class="absolute top-1.5 left-4 inline-flex items-center justify-center min-w-[19px] h-[19px] px-1 rounded-md bg-white text-[10px] font-black text-blue-800 shadow">${unread}</span>` : ""}
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>الرسائل</span>
               </button>
@@ -1352,60 +1248,67 @@
         const unread = state.unreadMessagesCount || 0;
 
         return `
-          ${renderEmployeeHeader(name)}
-          <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-28 space-y-4">
-            ${state.error ? `<div class="rounded-xl border border-amber-500/30 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">${esc(state.error)}</div>` : ""}
+          ${renderEmployeeHeader(name, "max-w-4xl")}
+          <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28 space-y-5">
+            ${state.error ? `<div class="rounded-xl border border-amber-500/35 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">${esc(state.error)}</div>` : ""}
 
             ${state.subTab === "accounts" ? `
-              <section class="rounded-2xl border border-blue-500/30 glass-surface card-glow-blue p-5 sm:p-6 flex items-center justify-between gap-4 anim-glass">
-                <p class="font-display text-base sm:text-lg font-bold text-slate-100">عدد الحسابات</p>
-                <div class="flex items-baseline gap-2 shrink-0">
-                  <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-blue-400 kpi-num-blue tracking-tight">${d ? d.personalCount : "—"}</span>
-                  <span class="text-xs sm:text-sm text-blue-300/80 font-semibold">حساب</span>
-                </div>
-              </section>
-
-              ${renderStaticBannedCard(bannedCount)}
-
-              <form id="upload-accounts-form" class="rounded-2xl border border-slate-700/50 glass-surface p-4 sm:p-6 space-y-4 anim-glass">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 anim-glass">
+                <section class="rounded-2xl border border-blue-400/25 card-glow-blue p-5 sm:p-6 flex items-center justify-between gap-4">
                   <div>
-                    <h2 class="font-display text-base sm:text-lg font-bold text-white">إرسال الحسابات</h2>
-                    <p class="font-mono text-xs text-blue-300 mt-0.5" dir="ltr">number:password:token</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-300">عدد الحسابات</p>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                      <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-blue-300 kpi-num-blue tracking-tight">${d ? d.personalCount : "—"}</span>
+                      <span class="text-xs sm:text-sm text-slate-400 font-medium">حساب</span>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2 text-xs text-slate-400">
-                    <span id="upload-line-count" class="tabular-nums font-semibold text-slate-300"></span>
-                    <button type="button" data-action="paste-upload" class="inline-flex items-center gap-1.5 rounded-xl btn-glass-ghost px-3 py-1.5 text-xs font-medium text-blue-300 hover:text-white cursor-pointer">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></svg>
+                  <div class="w-11 h-11 rounded-xl bg-slate-900/90 border border-blue-400/30 flex items-center justify-center shrink-0 text-blue-300">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  </div>
+                </section>
+
+                ${renderStaticBannedCard(bannedCount)}
+              </div>
+
+              <form id="upload-accounts-form" class="rounded-2xl border border-slate-400/18 glass-surface p-4 sm:p-6 space-y-4 anim-glass">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-400/12">
+                  <div>
+                    <h2 class="font-display text-base sm:text-lg font-bold text-slate-100">إرسال الحسابات</h2>
+                    <p class="font-mono text-xs text-slate-400 mt-0.5" dir="ltr">number:password:token</p>
+                  </div>
+                  <div class="flex items-center gap-2.5 text-xs text-slate-400">
+                    <span id="upload-line-count" class="tabular-nums font-semibold text-slate-200"></span>
+                    <button type="button" data-action="paste-upload" class="inline-flex items-center gap-1.5 rounded-xl btn-glass-ghost px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-white cursor-pointer">
+                      <svg class="w-3.5 h-3.5 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></svg>
                       <span>لصق</span>
                     </button>
-                    ${state.uploadText ? `<button type="button" data-action="clear-upload" class="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 cursor-pointer">مسح</button>` : ""}
+                    ${state.uploadText ? `<button type="button" data-action="clear-upload" class="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs text-slate-400 hover:bg-slate-800/80 hover:text-slate-100 cursor-pointer">مسح</button>` : ""}
                   </div>
                 </div>
                 <textarea id="upload-textarea" rows="9" dir="ltr" class="w-full min-h-[210px] rounded-xl app-input px-3.5 sm:px-4 py-3 font-mono text-xs sm:text-sm leading-7 text-slate-100 placeholder:text-slate-600 text-left resize-y" placeholder="48459078634:3hQAS2t5XPoU&TVGO:vk1.a...&#10;48459078635:9kLM2p8XQoR&UVHP:vk1.a...">${esc(state.uploadText)}</textarea>
-                <div id="upload-feedback">${state.uploadFeedback ? `<div class="rounded-xl border ${state.uploadFeedback.ok ? "border-emerald-500/30 bg-emerald-950/35 text-emerald-200" : "border-red-500/30 bg-red-950/40 text-red-200"} px-3.5 py-2.5 text-xs">${esc(state.uploadFeedback.text)}</div>` : ""}</div>
+                <div id="upload-feedback">${state.uploadFeedback ? `<div class="rounded-xl border ${state.uploadFeedback.ok ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-200" : "border-red-500/35 bg-red-950/40 text-red-200"} px-3.5 py-2.5 text-xs">${esc(state.uploadFeedback.text)}</div>` : ""}</div>
                 <div class="flex justify-end">
-                  <button type="submit" ${state.uploadSubmitting ? "disabled" : ""} class="w-full sm:w-auto rounded-xl btn-shimmer btn-glow-blue px-6 py-3 text-sm font-semibold text-white disabled:opacity-55 cursor-pointer">${state.uploadSubmitting ? "جارٍ الإرسال..." : "إرسال الحسابات"}</button>
+                  <button type="submit" ${state.uploadSubmitting ? "disabled" : ""} class="w-full sm:w-auto rounded-xl btn-glow-blue px-6 py-3 text-sm font-semibold text-white disabled:opacity-55 cursor-pointer">${state.uploadSubmitting ? "جارٍ الإرسال..." : "إرسال الحسابات"}</button>
                 </div>
               </form>
             ` : ""}
 
             ${state.subTab === "messages" ? `
               <section class="space-y-4 anim-glass">
-                <h2 class="font-display text-xl font-bold text-white">الرسائل</h2>
+                <h2 class="font-display text-xl font-bold text-slate-100">الرسائل</h2>
                 ${renderMessagesFeedHtml(messages, state.freshMessageIds)}
               </section>
             ` : ""}
           </main>
 
           <nav aria-label="تنقل الموظف الفرعي" class="fixed bottom-0 inset-x-0 z-40 bottom-dock">
-            <div class="max-w-3xl mx-auto grid grid-cols-2 gap-3 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
-              <button type="button" data-action="sub-tab" data-tab="accounts" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.subTab === "accounts" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
+            <div class="max-w-4xl mx-auto grid grid-cols-2 gap-3 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+              <button type="button" data-action="sub-tab" data-tab="accounts" class="flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.subTab === "accounts" ? "nav-tab-active" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"}">
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
                 <span>الحسابات</span>
               </button>
-              <button type="button" data-action="sub-tab" data-tab="messages" class="relative flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${unread > 0 && state.subTab !== "messages" ? "nav-msg-unread" : state.subTab === "messages" ? "nav-tab-active" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/35 border border-transparent"}">
-                ${unread > 0 ? `<span class="absolute top-1.5 left-6 inline-flex items-center justify-center min-w-[19px] h-[19px] px-1 rounded-md bg-white text-[10px] font-black text-blue-700 shadow">${unread}</span>` : ""}
+              <button type="button" data-action="sub-tab" data-tab="messages" class="relative flex flex-col items-center justify-center gap-1.5 rounded-xl min-h-[54px] py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${unread > 0 && state.subTab !== "messages" ? "nav-msg-unread" : state.subTab === "messages" ? "nav-tab-active" : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"}">
+                ${unread > 0 ? `<span class="absolute top-1.5 left-6 inline-flex items-center justify-center min-w-[19px] h-[19px] px-1 rounded-md bg-white text-[10px] font-black text-blue-800 shadow">${unread}</span>` : ""}
                 <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>الرسائل</span>
               </button>
@@ -1674,69 +1577,76 @@
             ${state.info ? `<div class="rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-xs text-emerald-200">${esc(state.info)}</div>` : ""}
 
             ${state.adminTab === "accounts" ? `
-              <div class="rounded-2xl border border-blue-500/30 glass-surface card-glow-blue p-5 sm:p-6 flex items-center justify-between gap-4 anim-glass">
-                <h2 class="font-display text-base sm:text-lg font-bold text-slate-100">إجمالي الحسابات</h2>
-                <div class="flex items-baseline gap-2 shrink-0">
-                  <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-blue-400 kpi-num-blue tracking-tight">${totalAccounts}</span>
-                  <span class="text-xs sm:text-sm text-blue-300/80 font-semibold">حساب</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 anim-glass">
+                <div class="rounded-2xl border border-blue-400/25 card-glow-blue p-5 sm:p-6 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 class="font-display text-xs sm:text-sm font-semibold text-slate-300">إجمالي الحسابات</h2>
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                      <span class="font-display tabular-nums text-3xl sm:text-4xl font-extrabold text-blue-300 kpi-num-blue tracking-tight">${totalAccounts}</span>
+                      <span class="text-xs sm:text-sm text-slate-400 font-medium">حساب</span>
+                    </div>
+                  </div>
+                  <div class="w-11 h-11 rounded-xl bg-slate-900/90 border border-blue-400/30 flex items-center justify-center shrink-0 text-blue-300">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
                 </div>
-              </div>
 
-              ${renderStaticBannedCard(bannedCount)}
+                ${renderStaticBannedCard(bannedCount)}
+              </div>
 
               ${(totalNew > 0 || emps.length > 0) ? `
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   ${totalNew > 0 ? (() => {
                     const firstNew = emps.find(item => (item.newCount || 0) > 0);
                     return `
-                    <button type="button" data-action="open-new" data-id="${esc(firstNew ? firstNew.id : "")}" data-name="${esc(firstNew ? firstNew.displayName : "")}" class="inline-flex items-center gap-2.5 rounded-2xl btn-shimmer btn-dual-alert px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white cursor-pointer whitespace-nowrap shrink-0">
+                    <button type="button" data-action="open-new" data-id="${esc(firstNew ? firstNew.id : "")}" data-name="${esc(firstNew ? firstNew.displayName : "")}" class="inline-flex items-center gap-2.5 rounded-2xl btn-dual-alert px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white cursor-pointer whitespace-nowrap shrink-0">
                       <span class="text-white">وصلك حسابات جديدة</span>
                       <span class="rounded-lg bg-white/25 px-2.5 py-0.5 font-display tabular-nums text-sm sm:text-base font-black text-white">${totalNew}</span>
                     </button>
                   `;
                   })() : `<div></div>`}
                   ${emps.length > 0 ? `
-                    <button type="button" data-action="open-reset-all" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500 hover:text-slate-950 hover:shadow-[0_0_20px_rgba(245,158,11,0.45)] cursor-pointer whitespace-nowrap shrink-0">تصفير الكل</button>
+                    <button type="button" data-action="open-reset-all" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500 hover:text-slate-950 cursor-pointer whitespace-nowrap shrink-0">تصفير الكل</button>
                   ` : ""}
                 </div>
               ` : ""}
 
               ${emps.length === 0 ? `
-                <div class="rounded-2xl border border-slate-700/50 glass-surface p-10 text-center text-sm text-slate-300 font-medium">لا توجد حسابات مسجلة حالياً</div>
+                <div class="rounded-2xl border border-slate-400/18 glass-surface p-10 text-center text-sm text-slate-300 font-medium">لا توجد حسابات مسجلة حالياً</div>
               ` : `<div class="space-y-3 anim-glass">${emps.map(e => `
-                <div class="rounded-2xl border glass-surface px-4 sm:px-6 py-4 space-y-3 ${e.newCount > 0 ? "border-sky-400/60 shadow-[0_0_28px_rgba(56,189,248,0.22)]" : "border-slate-700/50 hover:border-blue-500/30"}">
+                <div class="fast-card rounded-2xl border glass-surface px-4 sm:px-6 py-4 space-y-3 ${e.newCount > 0 ? "border-sky-400/55 shadow-[0_0_24px_rgba(56,189,248,0.18)]" : "border-slate-400/18 hover:border-slate-400/35"}">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                      <span class="font-display text-base font-bold text-white truncate">${esc(e.displayName)}</span>
+                      <span class="font-display text-base font-bold text-slate-100 truncate">${esc(e.displayName)}</span>
                       <span class="font-mono text-xs text-slate-400" dir="ltr">@${esc(e.username)}</span>
                     </div>
                     <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                      ${e.newCount > 0 ? `<button type="button" data-action="open-new" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" aria-label="حسابات جديدة: ${e.newCount}" title="عرض الحسابات الجديدة" class="inline-flex items-center justify-center min-w-[46px] h-10 px-3 rounded-xl btn-shimmer btn-dual-alert tabular-nums text-base sm:text-lg font-black text-white cursor-pointer whitespace-nowrap shrink-0"><span>${e.newCount}</span></button>` : ""}
-                      <div class="flex items-baseline gap-2 rounded-xl border border-blue-500/25 bg-[#050914]/85 px-3.5 py-1.5">
-                        <span class="text-xs text-slate-400">عدد الحسابات</span>
-                        <strong class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400">${e.totalBalance}</strong>
+                      ${e.newCount > 0 ? `<button type="button" data-action="open-new" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" aria-label="حسابات جديدة: ${e.newCount}" title="عرض الحسابات الجديدة" class="inline-flex items-center justify-center min-w-[46px] h-10 px-3 rounded-xl btn-dual-alert tabular-nums text-base sm:text-lg font-black text-white cursor-pointer whitespace-nowrap shrink-0"><span>${e.newCount}</span></button>` : ""}
+                      <div class="flex items-baseline gap-2 rounded-xl border border-slate-400/20 bg-[#050a16] px-3.5 py-1.5">
+                        <span class="text-xs text-slate-400">الحسابات</span>
+                        <strong class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-300">${e.totalBalance}</strong>
                         <span class="text-slate-600 font-bold" aria-hidden="true">/</span>
                         <strong class="font-display tabular-nums text-lg sm:text-xl font-extrabold text-red-400" title="الحسابات المحظورة">${e.bannedCount ?? 0}</strong>
                       </div>
                       <div class="flex items-center gap-1.5">
-                        <button type="button" data-action="open-adjust" data-target="primary" data-mode="add" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" class="w-9 h-9 rounded-xl border border-slate-700/80 bg-[#050914]/85 text-emerald-300 hover:border-emerald-500/60 font-bold text-lg cursor-pointer" title="إضافة حسابات للموظف الأساسي">+</button>
-                        <button type="button" data-action="open-adjust" data-target="primary" data-mode="sub" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" class="w-9 h-9 rounded-xl border border-slate-700/80 bg-[#050914]/85 text-red-300 hover:border-red-500/60 font-bold text-lg cursor-pointer" title="خصم حسابات من الموظف الأساسي">-</button>
+                        <button type="button" data-action="open-adjust" data-target="primary" data-mode="add" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" class="w-9 h-9 rounded-xl border border-slate-400/20 bg-[#050a16] text-emerald-300 hover:border-emerald-400/60 font-bold text-lg cursor-pointer" title="إضافة حسابات للموظف الأساسي">+</button>
+                        <button type="button" data-action="open-adjust" data-target="primary" data-mode="sub" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" class="w-9 h-9 rounded-xl border border-slate-400/20 bg-[#050a16] text-red-300 hover:border-red-400/60 font-bold text-lg cursor-pointer" title="خصم حسابات من الموظف الأساسي">-</button>
                         <button type="button" data-action="open-reset-emp" data-id="${esc(e.id)}" data-name="${esc(e.displayName)}" class="h-9 px-3 rounded-xl border border-amber-500/35 bg-amber-950/25 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold text-amber-300 cursor-pointer whitespace-nowrap" title="تصفير عدادات الموظف">تصفير</button>
                       </div>
                     </div>
                   </div>
                   ${e.subEmployees && e.subEmployees.length > 0 ? `
-                    <div class="border-t border-slate-800/80 pt-3 flex flex-wrap gap-2.5">
+                    <div class="border-t border-slate-400/12 pt-3 flex flex-wrap gap-2.5">
                       ${e.subEmployees.map(s => `
-                        <div class="inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-700/70 bg-[#050914]/85 px-3 py-2 text-xs">
+                        <div class="inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-400/15 bg-[#050a16] px-3 py-2 text-xs">
                           <span class="font-display text-sm text-slate-100 font-bold min-w-0 truncate">${esc(s.displayName)}</span>
                           <span class="text-slate-600">·</span>
-                          <span class="tabular-nums text-base font-extrabold text-blue-400">${s.count}</span>
+                          <span class="tabular-nums text-base font-extrabold text-blue-300">${s.count}</span>
                           <span class="text-slate-600">/</span>
                           <span class="tabular-nums text-base font-extrabold text-red-400">${s.bannedCount ?? 0}</span>
-                          <div class="flex items-center gap-1 mr-1 border-r border-slate-800 pr-2">
-                            <button type="button" data-action="open-adjust" data-target="sub" data-mode="add" data-id="${esc(s.id)}" data-name="${esc(s.displayName)}" data-parent="${esc(e.displayName)}" class="w-7 h-7 rounded-lg border border-slate-700/80 bg-[#0B1222] text-emerald-300 hover:border-emerald-500/60 font-bold text-sm cursor-pointer" title="إضافة حسابات لـ ${esc(s.displayName)}">+</button>
-                            <button type="button" data-action="open-adjust" data-target="sub" data-mode="sub" data-id="${esc(s.id)}" data-name="${esc(s.displayName)}" data-parent="${esc(e.displayName)}" class="w-7 h-7 rounded-lg border border-slate-700/80 bg-[#0B1222] text-red-300 hover:border-red-500/60 font-bold text-sm cursor-pointer" title="خصم حسابات من ${esc(s.displayName)}">-</button>
+                          <div class="flex items-center gap-1 mr-1 border-r border-slate-400/15 pr-2">
+                            <button type="button" data-action="open-adjust" data-target="sub" data-mode="add" data-id="${esc(s.id)}" data-name="${esc(s.displayName)}" data-parent="${esc(e.displayName)}" class="w-7 h-7 rounded-lg border border-slate-400/20 bg-[#0b1326] text-emerald-300 hover:border-emerald-400/60 font-bold text-sm cursor-pointer" title="إضافة حسابات لـ ${esc(s.displayName)}">+</button>
+                            <button type="button" data-action="open-adjust" data-target="sub" data-mode="sub" data-id="${esc(s.id)}" data-name="${esc(s.displayName)}" data-parent="${esc(e.displayName)}" class="w-7 h-7 rounded-lg border border-slate-400/20 bg-[#0b1326] text-red-300 hover:border-red-400/60 font-bold text-sm cursor-pointer" title="خصم حسابات من ${esc(s.displayName)}">-</button>
                           </div>
                         </div>
                       `).join("")}
@@ -1747,17 +1657,17 @@
             ` : ""}
 
             ${state.adminTab === "archive" ? `
-              <h2 class="font-display text-xl font-bold text-white anim-glass">الأرشيف اليومي</h2>
+              <h2 class="font-display text-xl font-bold text-slate-100 anim-glass">الأرشيف اليومي</h2>
               ${folders.length === 0 ? `
-                <div class="rounded-2xl border border-slate-700/50 glass-surface p-10 text-center text-sm text-slate-300 font-medium">لا توجد سجلات مؤرشفة حالياً</div>
-              ` : `<div class="space-y-3 anim-glass">${folders.map(f => `
-                <button type="button" data-action="open-archive" data-date="${esc(f.archiveDate)}" class="w-full text-right rounded-2xl border px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer ${f.isOpened ? "border-blue-500/45 bg-[#0A1836]/92 hover:bg-[#0D2148]/95" : "border-slate-700/50 glass-surface hover:border-slate-600"}">
-                  <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="font-mono tabular-nums font-bold text-base ${f.isOpened ? "text-blue-200" : "text-white"}" dir="ltr">${esc(f.archiveDate)}</span>
-                    ${f.isLastOpened ? `<span class="rounded-lg bg-blue-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-[0_0_14px_rgba(37,99,235,0.45)]">آخر مجلد مفتوح</span>` : f.isOpened ? `<span class="text-xs text-blue-400 font-medium">· مفتوح</span>` : ""}
+                <div class="rounded-2xl border border-slate-400/18 glass-surface p-10 text-center text-sm text-slate-300 font-medium">لا توجد سجلات مؤرشفة حالياً</div>
+              ` : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 anim-glass">${folders.map(f => `
+                <button type="button" data-action="open-archive" data-date="${esc(f.archiveDate)}" class="fast-card w-full text-right rounded-2xl border px-4 sm:px-5 py-4 flex items-center justify-between gap-3 cursor-pointer ${f.isOpened ? "border-blue-400/40 bg-[#0d1934] hover:bg-[#112042]" : "border-slate-400/18 glass-surface hover:border-slate-400/35"}">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-mono tabular-nums font-bold text-sm sm:text-base ${f.isOpened ? "text-blue-100" : "text-slate-100"}" dir="ltr">${esc(f.archiveDate)}</span>
+                    ${f.isLastOpened ? `<span class="text-[11px] font-semibold text-blue-300 mt-0.5">آخر مجلد مفتوح</span>` : f.isOpened ? `<span class="text-[11px] text-slate-400 font-medium mt-0.5">مفتوح سابقاً</span>` : `<span class="text-[11px] text-slate-500 mt-0.5">غير مفتوح</span>`}
                   </div>
-                  <div class="flex items-baseline gap-2 self-end sm:self-center">
-                    <span class="font-display tabular-nums font-extrabold text-xl sm:text-2xl ${f.isOpened ? "text-blue-200" : "text-white"}">${f.count}</span>
+                  <div class="flex items-baseline gap-1.5 shrink-0">
+                    <span class="font-display tabular-nums font-extrabold text-xl sm:text-2xl ${f.isOpened ? "text-blue-200" : "text-slate-100"}">${f.count}</span>
                     <span class="text-xs text-slate-400">حساب</span>
                   </div>
                 </button>
@@ -1839,16 +1749,16 @@
                 (state.arLiveStats && typeof state.arLiveStats.liveActiveCount === "number" ? state.arLiveStats.liveActiveCount : null) ??
                 (m && typeof m.liveActiveCount === "number" ? m.liveActiveCount : null) ??
                 (m && m.counts ? m.counts.activeOnMarket : 0);
-              const arCounts = (m && m.counts) || { pending: 0, activeOnMarket: 0, sold: 0, failedPending: 0, failed: 0, deleted: 0, error: 0, manualHold: 0 };
+              const arCounts = (m && m.counts) || { pending: 0, activeOnMarket: 0, sold: 0, failedPending: 0, failed: 0, deleted: 0, error: 0, manualHold: 0, skipped: 0 };
               const hasSavedKey = Boolean(m && (m.hasKey || m.hasPublishKey || m.hasCheckKey));
               return `
               <div class="anim-glass space-y-4">
-                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-[#040813]/92 p-1.5 border border-slate-800/80">
-                  <button type="button" data-action="stats-section" data-section="users" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.statsSection === "users" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">
+                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-[#040813] p-1.5 border border-slate-400/18">
+                  <button type="button" data-action="stats-section" data-section="users" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.statsSection === "users" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-slate-100"}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     <span>المستخدمين</span>
                   </button>
-                  <button type="button" data-action="stats-section" data-section="ar" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.statsSection === "ar" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">
+                  <button type="button" data-action="stats-section" data-section="ar" class="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${state.statsSection === "ar" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-slate-100"}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                     <span>AR</span>
                   </button>
@@ -1857,21 +1767,21 @@
                 ${state.statsSection === "users" ? `
                   <div class="space-y-4 anim-glass">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <h2 class="font-display text-xl font-bold text-white">إحصائيات المستخدمين</h2>
+                      <h2 class="font-display text-xl font-bold text-slate-100">إحصائيات المستخدمين</h2>
                       ${emps.length > 0 ? `
                         <div data-dropdown-root="stats" class="relative w-full sm:w-auto sm:min-w-[200px]">
-                          <button type="button" data-action="toggle-stats-filter" class="w-full inline-flex items-center justify-between gap-2.5 rounded-xl border border-slate-700/80 bg-[#050914]/90 px-4 py-3 text-xs sm:text-sm font-semibold text-slate-100 hover:border-blue-500/50 cursor-pointer">
+                          <button type="button" data-action="toggle-stats-filter" class="w-full inline-flex items-center justify-between gap-2.5 rounded-xl border border-slate-400/20 bg-[#050a16] px-4 py-3 text-xs sm:text-sm font-semibold text-slate-100 hover:border-blue-400/50 cursor-pointer">
                             <span class="truncate">${selectedStatsEmp ? esc(selectedStatsEmp.displayName) : "جميع الموظفين"}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${state.statsFilterOpen ? "rotate-180 text-blue-400" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${state.statsFilterOpen ? "rotate-180 text-blue-300" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                           </button>
                           ${state.statsFilterOpen ? `
-                            <div class="anim-dropdown mt-2 w-full sm:absolute sm:left-0 sm:w-64 max-h-64 overflow-y-auto rounded-xl border border-slate-700/80 bg-[#060B18]/98 shadow-2xl p-1.5 z-30 space-y-1">
-                              <button type="button" data-action="select-stats-emp" data-emp-id="all" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === "all" ? "bg-blue-600/25 border border-blue-500/45 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
+                            <div class="anim-dropdown mt-2 w-full sm:absolute sm:left-0 sm:w-64 max-h-64 overflow-y-auto rounded-xl border border-slate-400/25 bg-[#060c1a] shadow-2xl p-1.5 z-30 space-y-1">
+                              <button type="button" data-action="select-stats-emp" data-emp-id="all" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === "all" ? "bg-blue-700/35 border border-blue-400/40 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
                                 <span>جميع الموظفين</span>
                                 ${state.statsFilterEmpId === "all" ? `<svg class="w-3.5 h-3.5 text-blue-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
                               </button>
                               ${emps.map(e => `
-                                <button type="button" data-action="select-stats-emp" data-emp-id="${esc(e.id)}" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === e.id ? "bg-blue-600/25 border border-blue-500/45 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
+                                <button type="button" data-action="select-stats-emp" data-emp-id="${esc(e.id)}" class="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer text-right ${state.statsFilterEmpId === e.id ? "bg-blue-700/35 border border-blue-400/40 text-white" : "text-slate-300 hover:bg-slate-800/70"}">
                                   <span class="truncate">${esc(e.displayName)}</span>
                                   ${state.statsFilterEmpId === e.id ? `<svg class="w-3.5 h-3.5 text-blue-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
                                 </button>
@@ -1882,41 +1792,42 @@
                       ` : ""}
                     </div>
                     ${filteredBatches.length === 0 ? `
-                      <div class="rounded-2xl border border-slate-700/55 glass-surface p-10 text-center">
+                      <div class="rounded-2xl border border-slate-400/18 glass-surface p-10 text-center">
                         <p class="text-sm text-slate-300 font-medium">لا توجد دفعات محفوظة بعد</p>
                       </div>
-                    ` : `<div class="space-y-3">${filteredBatches.map((b, idx) => `
-                      <div class="rounded-2xl border border-slate-700/60 glass-surface p-5 sm:p-6 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
+                    ` : `<div class="space-y-3.5">${filteredBatches.map((b, idx) => `
+                      <div class="fast-card rounded-2xl border border-slate-400/18 glass-surface p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-400/12">
                           <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="font-display text-lg sm:text-xl font-bold text-white">${esc(b.primaryName)}</span>
-                            <span class="rounded-lg border border-blue-500/35 bg-blue-950/40 px-2.5 py-0.5 text-[11px] font-bold text-blue-300 tabular-nums">دفعة #${filteredBatches.length - idx}</span>
+                            <span class="font-display text-lg sm:text-xl font-bold text-slate-100">${esc(b.primaryName)}</span>
+                            <span class="text-slate-600" aria-hidden="true">·</span>
+                            <span class="text-xs font-bold text-blue-300 tabular-nums">دفعة #${filteredBatches.length - idx}</span>
                           </div>
                           <span class="text-xs font-mono text-slate-400" dir="ltr">${esc(formatDateTimeAr(b.resetAt))}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2.5">
-                          <div class="kpi-tile rounded-xl border border-blue-500/25 bg-[#050914]/85 p-3 text-center">
+                        <div class="grid grid-cols-3 divide-x divide-x-reverse divide-slate-400/15 text-center">
+                          <div class="px-2">
                             <p class="text-[11px] text-slate-400">إجمالي الدفعة</p>
-                            <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-400 mt-1">${b.totalAccounts}</p>
+                            <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-blue-300 mt-1">${b.totalAccounts}</p>
                           </div>
-                          <div class="kpi-tile rounded-xl border border-slate-700/70 bg-[#050914]/85 p-3 text-center">
+                          <div class="px-2">
                             <p class="text-[11px] text-slate-400">الموظف الأساسي</p>
                             <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-slate-100 mt-1">${b.primaryOwnAccounts}</p>
                           </div>
-                          <div class="kpi-tile rounded-xl border border-red-500/25 bg-[#050914]/85 p-3 text-center">
+                          <div class="px-2">
                             <p class="text-[11px] text-slate-400">المحظورة</p>
                             <p class="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-400 mt-1">${b.bannedCount}</p>
                           </div>
                         </div>
                         ${(b.subBreakdown || []).length > 0 ? `
-                          <div class="border-t border-slate-800/80 pt-3 flex flex-wrap gap-2">
+                          <div class="border-t border-slate-400/12 pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                             ${b.subBreakdown.map(sub => `
-                              <div class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#050914]/80 px-3 py-1.5 text-xs">
+                              <div class="inline-flex items-center gap-1.5">
                                 <span class="font-semibold text-slate-200">${esc(sub.displayName)}</span>
-                                <span class="text-slate-600">·</span>
-                                <span class="tabular-nums text-sm font-bold text-blue-400">${sub.count}</span>
-                                <span class="text-slate-600">/</span>
-                                <span class="tabular-nums text-sm font-bold text-red-400">${sub.bannedCount}</span>
+                                <span class="text-slate-600" aria-hidden="true">·</span>
+                                <span class="tabular-nums font-bold text-blue-300">${sub.count}</span>
+                                <span class="text-slate-600" aria-hidden="true">/</span>
+                                <span class="tabular-nums font-bold text-red-400">${sub.bannedCount}</span>
                               </div>
                             `).join("")}
                           </div>
@@ -1928,17 +1839,14 @@
                   <div class="space-y-4 anim-glass">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                       <div class="flex items-center gap-2.5">
-                        <h2 class="font-display text-xl font-bold text-white">إحصائيات AR</h2>
+                        <h2 class="font-display text-xl font-bold text-slate-100">إحصائيات AR</h2>
                         ${hasSavedKey ? `
-                          <span class="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 ${state.marketAutoUpload ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-300" : "border-amber-500/40 bg-amber-950/40 text-amber-300"}">
-                            <span class="w-1.5 h-1.5 rounded-full ${state.marketAutoUpload ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}"></span>
-                            <span>${state.marketAutoUpload ? "تلقائي شغّال" : "يدوي"}</span>
-                          </span>
+                          <span class="text-xs font-bold whitespace-nowrap shrink-0 ${state.marketAutoUpload ? "text-emerald-300" : "text-amber-300"}">${state.marketAutoUpload ? "· تلقائي شغّال" : "· يدوي"}</span>
                         ` : ""}
                       </div>
                       ${!state.marketNeedsUnlock && !state.marketEdgeMissing ? `
                         <div class="flex flex-wrap items-center gap-2">
-                          <button type="button" data-action="ar-stats-refresh" ${state.arRefreshing || !hasSavedKey ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl btn-shimmer btn-glow-blue px-4 py-2 text-xs font-bold text-white disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">
+                          <button type="button" data-action="ar-stats-refresh" ${state.arRefreshing || !hasSavedKey ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl btn-glow-blue px-4 py-2 text-xs font-bold text-white disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">
                             <svg class="w-3.5 h-3.5 ${state.arRefreshing ? "animate-spin" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
                             <span>${state.arRefreshing ? "جارٍ التحديث..." : "تحديث"}</span>
                           </button>
@@ -1953,16 +1861,16 @@
                       <div class="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 sm:p-5 space-y-3 text-xs text-amber-100">
                         <p class="font-bold text-amber-300 text-sm">بوابة AR غير مفعّلة في Supabase بعد</p>
                         <p class="text-amber-100/85 leading-relaxed">يرجى رفع دالة <span class="font-mono text-amber-200" dir="ltr">emp-gateway</span> داخل Edge Functions في Supabase ثم إعادة الفحص.</p>
-                        <button type="button" data-action="market-retry-edge" class="rounded-xl btn-shimmer btn-glow-blue px-4 py-2 text-xs font-bold text-white cursor-pointer whitespace-nowrap shrink-0">إعادة الفحص الآن</button>
+                        <button type="button" data-action="market-retry-edge" class="rounded-xl btn-glow-blue px-4 py-2 text-xs font-bold text-white cursor-pointer whitespace-nowrap shrink-0">إعادة الفحص الآن</button>
                       </div>
                     ` : state.marketNeedsUnlock ? `
-                      <form id="market-unlock-form" class="rounded-2xl border border-blue-500/35 glass-surface p-5 space-y-4">
-                        <h3 class="font-display text-base font-bold text-white">تأكيد كلمة مرور الأدمن لعرض وتحديث إحصائيات AR</h3>
+                      <form id="market-unlock-form" class="rounded-2xl border border-blue-400/25 glass-surface p-5 space-y-4">
+                        <h3 class="font-display text-base font-bold text-slate-100">تأكيد كلمة مرور الأدمن لعرض وتحديث إحصائيات AR</h3>
                         <p class="text-xs text-slate-400">لأمان الجلسة في الملف المستقل، أدخل كلمة مرور المشرف العام مرة واحدة لفتح إحصائيات وأزرار AR.</p>
                         <input id="market-unlock-pass" type="password" dir="ltr" value="${esc(state.marketUnlockPass)}" required placeholder="كلمة مرور الأدمن" class="w-full min-h-[44px] rounded-xl app-input px-4 py-2.5 text-sm text-slate-100 text-left" />
                         ${state.marketNotice ? `<div class="rounded-xl border border-red-500/35 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200">${esc(state.marketNotice.text)}</div>` : ""}
                         <div class="flex justify-end">
-                          <button type="submit" ${state.marketUnlockBusy ? "disabled" : ""} class="rounded-xl btn-shimmer btn-glow-blue px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer">${state.marketUnlockBusy ? "جارٍ التفعيل..." : "تفعيل وعرض الإحصائيات"}</button>
+                          <button type="submit" ${state.marketUnlockBusy ? "disabled" : ""} class="rounded-xl btn-glow-blue px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer">${state.marketUnlockBusy ? "جارٍ التفعيل..." : "تفعيل وعرض الإحصائيات"}</button>
                         </div>
                       </form>
                     ` : `
@@ -1977,47 +1885,47 @@
                       ` : ""}
 
                       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        <div class="kpi-tile rounded-2xl border border-emerald-500/35 glass-surface p-4 text-center">
+                        <div class="kpi-tile rounded-2xl border border-emerald-400/30 p-4 text-center">
                           <p class="text-[11px] font-semibold text-slate-400">النشط في السوق الآن (AR)</p>
                           <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">${liveActive}</p>
                         </div>
-                        <button type="button" data-action="view-active-market-accounts" class="kpi-tile rounded-2xl border border-blue-500/40 glass-surface p-4 text-center hover:border-blue-400 hover:bg-blue-950/30 transition-all cursor-pointer group" title="اضغط لعرض ونسخ الحسابات النشطة المرفوعة من النظام">
+                        <button type="button" data-action="view-active-market-accounts" class="kpi-tile rounded-2xl border border-blue-400/35 p-4 text-center hover:border-blue-300 hover:bg-[#102042] transition-all cursor-pointer group" title="اضغط لعرض ونسخ الحسابات النشطة المرفوعة من النظام">
                           <div class="flex items-center justify-center gap-1.5">
-                            <p class="text-[11px] font-semibold text-blue-300 group-hover:text-white">المرفوعة من النظام</p>
-                            <svg class="w-3.5 h-3.5 text-blue-400 group-hover:text-blue-200 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <p class="text-[11px] font-semibold text-blue-200 group-hover:text-white">المرفوعة من النظام</p>
+                            <svg class="w-3.5 h-3.5 text-blue-300 group-hover:text-blue-100 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                           </div>
                           <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-blue-300 mt-1">${arCounts.activeOnMarket || 0}</p>
-                          <span class="inline-block text-[10px] text-blue-400/80 mt-1 group-hover:underline">عرض ونسخ الخطوط</span>
+                          <span class="inline-block text-[10px] text-slate-400 mt-1 group-hover:text-blue-200">عرض ونسخ الخطوط</span>
                         </button>
-                        <div class="kpi-tile rounded-2xl border border-teal-500/30 glass-surface p-4 text-center">
+                        <div class="kpi-tile rounded-2xl border border-teal-400/25 p-4 text-center">
                           <p class="text-[11px] font-semibold text-slate-400">المباع</p>
                           <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-teal-300 mt-1">${arCounts.sold || 0}</p>
                         </div>
-                        <div class="kpi-tile rounded-2xl border border-red-500/30 glass-surface p-4 text-center">
+                        <div class="kpi-tile rounded-2xl border border-red-400/25 p-4 text-center">
                           <p class="text-[11px] font-semibold text-slate-400">طار / معطّل (تم خصمه)</p>
                           <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-red-400 mt-1">${(arCounts.failed || 0) + (arCounts.deleted || 0)}</p>
                         </div>
-                        <div class="kpi-tile rounded-2xl border border-sky-500/30 glass-surface p-4 text-center">
+                        <div class="kpi-tile rounded-2xl border border-slate-400/22 p-4 text-center">
                           <p class="text-[11px] font-semibold text-slate-400">قيد الفحص والرفع</p>
                           <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-sky-300 mt-1">${arCounts.pending || 0}</p>
                         </div>
-                        <button type="button" data-action="view-error-market-accounts" class="kpi-tile rounded-2xl border border-amber-500/35 glass-surface p-4 text-center hover:border-amber-400 hover:bg-amber-950/25 transition-all cursor-pointer group" title="اضغط لعرض حسابات أخطاء البروكسي وأسبابها">
-                          <div class="flex items-center justify-center gap-1.5">
-                            <p class="text-[11px] font-semibold text-amber-300 group-hover:text-white">أخطاء البروكسي (الوميض)</p>
-                            <svg class="w-3.5 h-3.5 text-amber-400 group-hover:text-amber-200 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                          </div>
+                        <div class="kpi-tile rounded-2xl border border-amber-400/35 p-4 text-center">
+                          <p class="text-[11px] font-semibold text-amber-300">أخطاء البروكسي</p>
                           <p class="font-display tabular-nums text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">${arCounts.error || 0}</p>
-                          <span class="inline-block text-[10px] text-amber-300/80 mt-1 group-hover:underline">معاينة الأسباب والخطوط</span>
-                        </button>
+                        </div>
                       </div>
 
-                      <div class="grid grid-cols-1 ${(arCounts.manualHold || 0) > 0 ? "sm:grid-cols-2" : ""} gap-3">
-                        <div class="kpi-tile rounded-2xl border border-slate-700/60 glass-surface px-4 py-3 flex items-center justify-between gap-3">
+                      <div class="grid grid-cols-1 ${(arCounts.manualHold || 0) > 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-3">
+                        <div class="kpi-tile rounded-2xl border border-slate-400/20 px-4 py-3.5 flex items-center justify-between gap-3">
                           <span class="text-xs font-semibold text-slate-300">بانتظار خصم الـ 10 دقائق</span>
                           <strong class="font-display tabular-nums text-xl font-extrabold text-slate-100">${arCounts.failedPending || 0}</strong>
                         </div>
+                        <div class="kpi-tile rounded-2xl border border-slate-400/25 px-4 py-3.5 flex items-center justify-between gap-3">
+                          <span class="text-xs font-semibold text-slate-200">تم نسخها يدوياً</span>
+                          <strong class="font-display tabular-nums text-xl font-extrabold text-slate-100">${arCounts.skipped || 0}</strong>
+                        </div>
                         ${(arCounts.manualHold || 0) > 0 ? `
-                          <div class="kpi-tile rounded-2xl border border-indigo-500/35 glass-surface px-4 py-3 flex items-center justify-between gap-3">
+                          <div class="kpi-tile rounded-2xl border border-indigo-400/30 px-4 py-3.5 flex items-center justify-between gap-3">
                             <span class="text-xs font-semibold text-indigo-200">في الانتظار اليدوي</span>
                             <strong class="font-display tabular-nums text-xl font-extrabold text-indigo-300">${arCounts.manualHold}</strong>
                           </div>
@@ -2025,19 +1933,18 @@
                       </div>
 
                       ${(arCounts.error || 0) > 0 ? `
-                        <div class="rounded-2xl border border-amber-500/35 bg-amber-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="rounded-2xl border border-amber-500/35 bg-[#1b1509] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div class="space-y-0.5">
-                            <p class="text-xs sm:text-sm font-bold text-amber-200">توجد ${arCounts.error} حسابات متوقفة بسبب البروكسي</p>
-                            <p class="text-[11px] text-amber-100/75">تبقى في زر الوميض الأخضر لرفعها يدوياً، أو اضغط لإعادة محاولة رفعها تلقائياً الآن.</p>
+                            <p class="text-xs sm:text-sm font-bold text-amber-200">توجد ${arCounts.error} حسابات متوقفة بسبب أخطاء البروكسي</p>
+                            <p class="text-[11px] text-amber-100/75">بعد فتحها في الوميض والنسخ والاعتماد (تم)، ينتقل عدّها إلى خانة «تم نسخها يدوياً» وتصفر أخطاء البروكسي.</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button type="button" data-action="view-error-market-accounts" class="rounded-xl border border-amber-500/40 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-950/50 cursor-pointer whitespace-nowrap shrink-0">معاينة</button>
                             <button type="button" data-action="ar-retry-errors" ${state.arRetryingErrors || !hasSavedKey ? "disabled" : ""} class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0">${state.arRetryingErrors ? "جارٍ الإرسال..." : "إعادة رفع أخطاء البروكسي"}</button>
                           </div>
                         </div>
                       ` : ""}
 
-                      <div class="rounded-2xl border border-slate-700/55 glass-surface px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                      <div class="rounded-2xl border border-slate-400/18 glass-surface px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
                         <div class="flex flex-wrap items-center gap-3">
                           <span>الحساب: <strong class="text-white">${esc((m && m.sellerUsername) || "غير متصل")}</strong></span>
                           ${state.arLiveStats ? `
@@ -2174,12 +2081,46 @@
                       ` : emps.map(e => `
                         <div class="rounded-2xl border border-slate-700/50 glass-surface p-5 space-y-4">
                           <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
+                            <div class="flex flex-wrap items-center gap-2">
                               <span class="font-display font-bold text-base text-white">${esc(e.displayName)}</span>
-                              <span class="font-mono text-xs text-slate-400 mr-2" dir="ltr">@${esc(e.username)}</span>
+                              <span class="font-mono text-xs text-slate-400" dir="ltr">@${esc(e.username)}</span>
+                              <button type="button" data-action="toggle-emp-creds" data-id="${esc(e.id)}" class="inline-flex items-center gap-1 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white hover:border-blue-500/50 cursor-pointer transition-colors" title="عرض بيانات تسجيل الدخول">
+                                <span>بيانات الدخول</span>
+                                <svg class="w-3.5 h-3.5 transition-transform ${state.openCredsIds[e.id] ? "rotate-180 text-blue-400" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                              </button>
                             </div>
                             <span class="tabular-nums text-xs text-slate-400">${e.delegationCodes.length} رموز · ${e.subEmployees ? e.subEmployees.length : 0} موظف فرعي</span>
                           </div>
+                          ${state.openCredsIds[e.id] ? `
+                            <div class="rounded-xl border border-blue-500/25 bg-[#050A18]/90 p-3.5 space-y-2.5">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 text-xs">
+                                  <span class="text-slate-400">اسم المستخدم:</span>
+                                  <span class="font-mono font-bold text-slate-100" dir="ltr">${esc(e.username)}</span>
+                                </div>
+                                <button type="button" data-action="copy-emp-cred" data-key="user:${esc(e.id)}" data-text="${esc(e.username)}" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white cursor-pointer">${state.credCopiedKey === "user:" + e.id ? "✓ تم النسخ" : "نسخ"}</button>
+                              </div>
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 text-xs">
+                                  <span class="text-slate-400">كلمة المرور:</span>
+                                  ${e.loginPassword ? `<span class="font-mono font-bold text-emerald-300" dir="ltr">${esc(e.loginPassword)}</span>` : `<span class="text-[11px] text-amber-300/90">غير محفوظة بعد (تُحفظ عند تسجيل دخوله أو بتعيين كلمة جديدة أدناه)</span>`}
+                                </div>
+                                ${e.loginPassword ? `
+                                  <div class="flex items-center gap-1.5">
+                                    <button type="button" data-action="copy-emp-cred" data-key="pass:${esc(e.id)}" data-text="${esc(e.loginPassword)}" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white cursor-pointer">${state.credCopiedKey === "pass:" + e.id ? "✓ تم النسخ" : "نسخ"}</button>
+                                    <button type="button" data-action="copy-emp-cred" data-key="both:${esc(e.id)}" data-text="${esc(e.username + ":" + e.loginPassword)}" class="inline-flex items-center gap-1 rounded-lg bg-blue-600/85 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-500 cursor-pointer" title="نسخ اسم المستخدم وكلمة المرور مفصولة بنقطتين">${state.credCopiedKey === "both:" + e.id ? "✓ تم النسخ" : "نسخ الاثنين (:)"}</button>
+                                  </div>
+                                ` : ""}
+                              </div>
+                              ${!e.loginPassword ? `
+                                <div class="flex flex-col sm:flex-row gap-2 pt-1 border-t border-slate-800/80">
+                                  <input id="pwd-input-${esc(e.id)}" data-pwd-id="${esc(e.id)}" type="text" dir="ltr" value="${esc(state.pwdEditInputs[e.id] || "")}" placeholder="تعيين كلمة مرور جديدة للموظف" class="flex-1 min-h-[36px] rounded-lg app-input px-3 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 text-left" />
+                                  <button type="button" data-action="save-emp-pwd" data-id="${esc(e.id)}" ${state.pwdSavingId === e.id ? "disabled" : ""} class="rounded-lg bg-blue-600/25 border border-blue-500/45 px-3 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-600 hover:text-white cursor-pointer whitespace-nowrap">${state.pwdSavingId === e.id ? "جارٍ الحفظ..." : "حفظ كلمة المرور"}</button>
+                                </div>
+                              ` : ""}
+                              ${state.pwdFeedback[e.id] ? `<p class="text-[11px] ${state.pwdFeedback[e.id].type === "ok" ? "text-emerald-400" : "text-red-400"}">${esc(state.pwdFeedback[e.id].text)}</p>` : ""}
+                            </div>
+                          ` : ""}
                           ${e.delegationCodes.length > 0 ? `
                             <div class="flex flex-wrap gap-2">
                               ${e.delegationCodes.map(dc => `
@@ -2398,7 +2339,7 @@
         } else {
           html = renderSub();
         }
-        root.innerHTML = renderOfflineBanner() + html + renderActiveMarketModal() + renderErrorMarketModal();
+        root.innerHTML = renderOfflineBanner() + html + renderActiveMarketModal();
         bindEvents();
         if (activeId) {
           const restored = document.getElementById(activeId);
@@ -2593,33 +2534,49 @@
                   setTimeout(() => { state.activeMarketCopied = false; render(); }, 2500);
                 }
               }
-              } else if (act === "view-error-market-accounts") {
-              state.errorMarketModalOpen = true;
-              state.errorMarketLoading = true;
-              state.errorMarketCopied = false;
-              state.errorMarketItems = [];
-              render();
-              try {
-                const res = await callGateway("market_error_accounts", {}, { timeoutMs: 30000 });
-                state.errorMarketItems = res.items || [];
-              } catch (err) {
-                state.errorMarketItems = [];
-              } finally {
-                state.errorMarketLoading = false;
+            } else if (act === "toggle-emp-creds") {
+              const id = el.getAttribute("data-id") || "";
+              if (id) {
+                state.openCredsIds[id] = !state.openCredsIds[id];
                 render();
               }
-            } else if (act === "close-error-market-modal") {
-              state.errorMarketModalOpen = false;
-              render();
-            } else if (act === "copy-error-market-lines") {
-              const text = (state.errorMarketItems || []).map((i) => i.rawLine).join("\n");
+            } else if (act === "copy-emp-cred") {
+              const key = el.getAttribute("data-key") || "";
+              const text = el.getAttribute("data-text") || "";
               if (text) {
                 const ok = await copyText(text);
                 if (ok) {
-                  state.errorMarketCopied = true;
+                  state.credCopiedKey = key;
                   render();
-                  setTimeout(() => { state.errorMarketCopied = false; render(); }, 2500);
+                  setTimeout(() => {
+                    if (state.credCopiedKey === key) {
+                      state.credCopiedKey = null;
+                      render();
+                    }
+                  }, 2000);
                 }
+              }
+            } else if (act === "save-emp-pwd") {
+              const id = el.getAttribute("data-id") || "";
+              const newPassword = (state.pwdEditInputs[id] || document.getElementById("pwd-input-" + id)?.value || "").trim();
+              if (!newPassword) {
+                state.pwdFeedback[id] = { type: "err", text: "يرجى إدخال كلمة المرور الجديدة." };
+                render();
+                return;
+              }
+              state.pwdSavingId = id;
+              delete state.pwdFeedback[id];
+              render();
+              try {
+                await callEdge("admin_set_employee_password", { employeeId: id, password: newPassword });
+                state.pwdEditInputs[id] = "";
+                state.pwdFeedback[id] = { type: "ok", text: "تم حفظ كلمة المرور وتحديثها بنجاح." };
+                state.pwdSavingId = null;
+                await refreshActiveRoleData(true);
+              } catch (err) {
+                state.pwdSavingId = null;
+                state.pwdFeedback[id] = { type: "err", text: err && err.message ? err.message : "تعذر حفظ كلمة المرور." };
+                render();
               }
             } else if (act === "ar-stats-sync") {
               if (state.arSyncing) return;
@@ -3150,6 +3107,12 @@
           });
         });
 
+        document.querySelectorAll("[data-pwd-id]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            state.pwdEditInputs[inp.getAttribute("data-pwd-id")] = inp.value;
+          });
+        });
+
         const loginUserEl = document.getElementById("login-username");
         const loginPassEl = document.getElementById("login-password");
         loginUserEl?.addEventListener("input", () => { state.loginUsername = loginUserEl.value; });
@@ -3591,328 +3554,7 @@
         }
       });
 
-      (function initSpaceStarfield() {
-        const canvas = document.getElementById("bg-starfield");
-        if (!canvas) return;
-        const ctx = canvas.getContext("2d", { alpha: true });
-        if (!ctx) return;
-
-        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const STAR_TINTS = ["241, 245, 249", "186, 230, 253", "199, 210, 254", "165, 243, 252", "224, 231, 255"];
-        const STAR_FILLS = STAR_TINTS.map((rgb) => "rgb(" + rgb + ")");
-        const ORB_TINTS = ["56, 189, 248", "59, 130, 246", "99, 102, 241", "14, 165, 233"];
-
-        function createRadialSprite(size, colorStops) {
-          const c = document.createElement("canvas");
-          c.width = size;
-          c.height = size;
-          const gCtx = c.getContext("2d");
-          if (!gCtx) return c;
-          const half = size / 2;
-          const grad = gCtx.createRadialGradient(half, half, 0, half, half, half);
-          for (let i = 0; i < colorStops.length; i++) {
-            grad.addColorStop(colorStops[i][0], colorStops[i][1]);
-          }
-          gCtx.fillStyle = grad;
-          gCtx.fillRect(0, 0, size, size);
-          return c;
-        }
-
-        const nebulaSprites = [
-          createRadialSprite(192, [
-            [0, "rgba(37, 99, 235, 0.18)"],
-            [0.45, "rgba(29, 78, 216, 0.065)"],
-            [1, "rgba(4, 7, 17, 0)"],
-          ]),
-          createRadialSprite(192, [
-            [0, "rgba(14, 165, 233, 0.15)"],
-            [0.45, "rgba(6, 182, 212, 0.05)"],
-            [1, "rgba(4, 7, 17, 0)"],
-          ]),
-          createRadialSprite(192, [
-            [0, "rgba(99, 102, 241, 0.12)"],
-            [0.45, "rgba(67, 56, 202, 0.04)"],
-            [1, "rgba(4, 7, 17, 0)"],
-          ]),
-        ];
-
-        const orbSprites = ORB_TINTS.map((rgb) =>
-          createRadialSprite(96, [
-            [0, "rgba(" + rgb + ", 1)"],
-            [1, "rgba(" + rgb + ", 0)"],
-          ])
-        );
-
-        const haloSprites = STAR_TINTS.map((rgb) =>
-          createRadialSprite(48, [
-            [0, "rgba(" + rgb + ", 0.72)"],
-            [1, "rgba(" + rgb + ", 0)"],
-          ])
-        );
-
-        let width = 0;
-        let height = 0;
-        let stars = [];
-        let orbs = [];
-        let meteors = [];
-        let nextMeteorTick = 55;
-        let rafId = 0;
-        let frameTick = 0;
-        let lastTs = performance.now();
-
-        function initParticles() {
-          const total = Math.min(165, Math.max(95, Math.floor((width * height) / 7200)));
-          stars = [];
-          for (let i = 0; i < total; i++) {
-            const roll = Math.random();
-            const tier = roll > 0.89 ? 2 : roll > 0.56 ? 1 : 0;
-            const speedFactor = tier === 2 ? 0.48 : tier === 1 ? 0.28 : 0.14;
-            const spriteIdx = i % STAR_TINTS.length;
-            stars.push({
-              x: Math.random() * width,
-              y: Math.random() * height,
-              r: tier === 2 ? 1.85 + Math.random() * 0.95 : tier === 1 ? 1.15 + Math.random() * 0.75 : 0.65 + Math.random() * 0.65,
-              vx: -speedFactor * (0.3 + Math.random() * 0.24),
-              vy: -speedFactor * (0.68 + Math.random() * 0.36),
-              baseAlpha: tier === 2 ? 0.76 + Math.random() * 0.22 : tier === 1 ? 0.46 + Math.random() * 0.32 : 0.26 + Math.random() * 0.28,
-              phase: Math.random() * Math.PI * 2,
-              speed: 0.018 + Math.random() * 0.03,
-              swayPhase: Math.random() * Math.PI * 2,
-              swayAmp: tier === 2 ? 0.12 : 0.06,
-              fillColor: STAR_FILLS[spriteIdx],
-              spriteIdx: spriteIdx,
-              tier: tier,
-            });
-          }
-          const orbCount = Math.min(18, Math.max(10, Math.floor((width * height) / 62000)));
-          orbs = [];
-          for (let i = 0; i < orbCount; i++) {
-            orbs.push({
-              x: Math.random() * width,
-              y: Math.random() * height,
-              r: 18 + Math.random() * 34,
-              vx: (Math.random() - 0.5) * 0.16,
-              vy: -(0.12 + Math.random() * 0.18),
-              alpha: 0.045 + Math.random() * 0.055,
-              phase: Math.random() * Math.PI * 2,
-              spriteIdx: i % ORB_TINTS.length,
-            });
-          }
-        }
-
-        function spawnMeteor() {
-          const fromRight = Math.random() > 0.28;
-          const startX = fromRight ? width * (0.42 + Math.random() * 0.58) : width * (0.08 + Math.random() * 0.4);
-          const startY = height * (0.04 + Math.random() * 0.36);
-          const speed = 6.2 + Math.random() * 3.8;
-          const angle = Math.PI * (0.66 + Math.random() * 0.16);
-          meteors.push({
-            x: startX,
-            y: startY,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            len: 75 + Math.random() * 55,
-            life: 0,
-            maxLife: 40 + Math.floor(Math.random() * 20),
-            tint: Math.random() > 0.35 ? "56, 189, 248" : "129, 140, 248",
-          });
-        }
-
-        function resize() {
-          const nextWidth = window.innerWidth;
-          const nextHeight = window.innerHeight;
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-          const widthChanged = Math.abs(nextWidth - width) > 2;
-          const heightChangedLarge = Math.abs(nextHeight - height) > 140;
-          width = nextWidth;
-          height = nextHeight;
-          canvas.width = Math.max(1, Math.floor(width * dpr));
-          canvas.height = Math.max(1, Math.floor(height * dpr));
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          if (stars.length === 0 || widthChanged || heightChangedLarge) {
-            initParticles();
-          }
-        }
-
-        function drawNebulaSprite(sprite, cx, cy, radius) {
-          const d = radius * 2;
-          ctx.drawImage(sprite, cx - radius, cy - radius, d, d);
-        }
-
-        function drawAuroraRibbon(t, yRatio, amp, bandH, cStart, cEnd, phaseShift) {
-          const grad = ctx.createLinearGradient(0, height * (yRatio - 0.12), width, height * (yRatio + 0.12));
-          grad.addColorStop(0, "rgba(4, 7, 17, 0)");
-          grad.addColorStop(0.28, cStart);
-          grad.addColorStop(0.68, cEnd);
-          grad.addColorStop(1, "rgba(4, 7, 17, 0)");
-
-          ctx.beginPath();
-          const baseY = height * yRatio;
-          const steps = 14;
-          ctx.moveTo(0, baseY);
-          for (let i = 0; i <= steps; i++) {
-            const px = (width / steps) * i;
-            const wave = Math.sin(i * 0.42 + t * 0.9 + phaseShift) * amp + Math.cos(i * 0.24 - t * 0.6) * (amp * 0.5);
-            ctx.lineTo(px, baseY + wave);
-          }
-          for (let i = steps; i >= 0; i--) {
-            const px = (width / steps) * i;
-            const wave = Math.sin(i * 0.42 + t * 0.9 + phaseShift + 0.7) * (amp * 0.8);
-            ctx.lineTo(px, baseY + bandH + wave);
-          }
-          ctx.closePath();
-          ctx.fillStyle = grad;
-          ctx.fill();
-        }
-
-        function drawFrame(tick, dt) {
-          ctx.globalAlpha = 1;
-          ctx.clearRect(0, 0, width, height);
-          const t = tick * 0.011;
-          const maxDim = Math.max(width, height);
-
-          drawNebulaSprite(
-            nebulaSprites[0],
-            width * (0.26 + Math.sin(t * 0.58) * 0.1),
-            height * (0.22 + Math.cos(t * 0.46) * 0.08),
-            maxDim * 0.64
-          );
-          drawNebulaSprite(
-            nebulaSprites[1],
-            width * (0.76 + Math.cos(t * 0.52) * 0.1),
-            height * (0.68 + Math.sin(t * 0.64) * 0.09),
-            maxDim * 0.6
-          );
-          drawNebulaSprite(
-            nebulaSprites[2],
-            width * (0.5 + Math.sin(t * 0.38 + 1.4) * 0.12),
-            height * (0.46 + Math.cos(t * 0.42) * 0.08),
-            maxDim * 0.52
-          );
-
-          drawAuroraRibbon(t, 0.24, 24, height * 0.16, "rgba(37, 99, 235, 0.065)", "rgba(56, 189, 248, 0.055)", 0);
-          drawAuroraRibbon(t * 0.85, 0.68, 28, height * 0.18, "rgba(99, 102, 241, 0.055)", "rgba(14, 165, 233, 0.045)", 2.1);
-
-          for (let i = 0; i < orbs.length; i++) {
-            const o = orbs[i];
-            if (!reducedMotion) {
-              o.x += o.vx * dt;
-              o.y += o.vy * dt;
-              if (o.y < -o.r) o.y = height + o.r;
-              if (o.x < -o.r) o.x = width + o.r;
-              if (o.x > width + o.r) o.x = -o.r;
-            }
-            const breath = reducedMotion ? 1 : 0.7 + 0.3 * Math.sin(t * 1.3 + o.phase);
-            ctx.globalAlpha = o.alpha * breath;
-            ctx.drawImage(orbSprites[o.spriteIdx], o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
-          }
-
-          for (let i = 0; i < stars.length; i++) {
-            const s = stars[i];
-            if (!reducedMotion) {
-              s.x += (s.vx + Math.sin(t * 1.4 + s.swayPhase) * s.swayAmp) * dt;
-              s.y += s.vy * dt;
-              if (s.y < -10) s.y = height + 10;
-              if (s.x < -10) s.x = width + 10;
-              if (s.x > width + 10) s.x = -10;
-            }
-            const twinkle = reducedMotion ? 1 : 0.56 + 0.44 * Math.sin(tick * s.speed + s.phase);
-            const alpha = Math.max(0.14, Math.min(0.98, s.baseAlpha * twinkle));
-
-            if (s.tier === 2) {
-              const haloR = s.r * 5.2;
-              ctx.globalAlpha = alpha;
-              ctx.drawImage(haloSprites[s.spriteIdx], s.x - haloR, s.y - haloR, haloR * 2, haloR * 2);
-
-              const flare = s.r * (3.2 + 0.7 * twinkle);
-              ctx.globalAlpha = alpha * 0.62;
-              ctx.strokeStyle = "#e0f2fe";
-              ctx.lineWidth = 0.75;
-              ctx.beginPath();
-              ctx.moveTo(s.x - flare, s.y);
-              ctx.lineTo(s.x + flare, s.y);
-              ctx.moveTo(s.x, s.y - flare);
-              ctx.lineTo(s.x, s.y + flare);
-              ctx.stroke();
-            }
-
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = s.fillColor;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          if (!reducedMotion) {
-            if (tick >= nextMeteorTick) {
-              spawnMeteor();
-              nextMeteorTick = tick + 125 + Math.floor(Math.random() * 115);
-            }
-            ctx.globalAlpha = 1;
-            for (let i = meteors.length - 1; i >= 0; i--) {
-              const m = meteors[i];
-              m.x += m.vx * dt;
-              m.y += m.vy * dt;
-              m.life += dt;
-              const progress = m.life / m.maxLife;
-              if (progress >= 1) {
-                meteors.splice(i, 1);
-                continue;
-              }
-              const fade = Math.sin(progress * Math.PI);
-              const norm = Math.hypot(m.vx, m.vy) || 1;
-              const tailX = m.x - (m.vx / norm) * m.len;
-              const tailY = m.y - (m.vy / norm) * m.len;
-              const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-              grad.addColorStop(0, "rgba(255, 255, 255, " + (0.95 * fade).toFixed(3) + ")");
-              grad.addColorStop(0.28, "rgba(" + m.tint + ", " + (0.55 * fade).toFixed(3) + ")");
-              grad.addColorStop(1, "rgba(" + m.tint + ", 0)");
-              ctx.strokeStyle = grad;
-              ctx.lineWidth = 1.9;
-              ctx.beginPath();
-              ctx.moveTo(m.x, m.y);
-              ctx.lineTo(tailX, tailY);
-              ctx.stroke();
-
-              ctx.globalAlpha = 0.9 * fade;
-              ctx.fillStyle = "#ffffff";
-              ctx.beginPath();
-              ctx.arc(m.x, m.y, 2.2, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.globalAlpha = 1;
-            }
-          }
-          ctx.globalAlpha = 1;
-        }
-
-        function loop(now) {
-          if (reducedMotion || document.hidden) return;
-          const dt = Math.min(2.4, Math.max(0.2, (now - lastTs) / 16.6667));
-          lastTs = now;
-          frameTick += dt;
-          drawFrame(frameTick, dt);
-          rafId = window.requestAnimationFrame(loop);
-        }
-
-        document.addEventListener("visibilitychange", function () {
-          if (reducedMotion) return;
-          if (document.hidden) {
-            window.cancelAnimationFrame(rafId);
-          } else {
-            window.cancelAnimationFrame(rafId);
-            lastTs = performance.now();
-            rafId = window.requestAnimationFrame(loop);
-          }
-        });
-
-        window.addEventListener("resize", resize, { passive: true });
-        resize();
-        drawFrame(0, 1);
-        if (!reducedMotion && !document.hidden) {
-          lastTs = performance.now();
-          rafId = window.requestAnimationFrame(loop);
-        }
-      })();
+      /* Architectural static backdrop enabled in CSS for maximum 60fps+ UI responsiveness */
 
       document.addEventListener("click", (e) => {
         if (!(state.marketOriginOpen || state.statsFilterOpen || state.msgSingleOpen)) return;
