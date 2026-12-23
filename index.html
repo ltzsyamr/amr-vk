@@ -433,6 +433,15 @@
         pwdEditInputs: {},
         pwdSavingId: null,
         pwdFeedback: {},
+        addEmpOpen: false,
+        addEmpTab: "primary",
+        addEmpUsername: "",
+        addEmpPassword: "",
+        addEmpDisplayName: "",
+        addSubPrimaryId: "",
+        addSubName: "",
+        addEmpBusy: false,
+        addEmpFeedback: null,
         loading: false,
         actionBusy: false,
         copyBusy: false,
@@ -2285,20 +2294,96 @@
                   <div class="anim-glass space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                       <h2 class="font-display text-xl font-bold text-white">إدارة الموظفين</h2>
-                      <button type="button" data-action="open-del-drawer" class="inline-flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-950/30 px-4 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-600 hover:text-white cursor-pointer whitespace-nowrap shrink-0">
-                        <span>حذف الموظفين</span>
-                        <span class="tabular-nums rounded-md bg-black/30 px-1.5 py-0.5 text-[11px]">${emps.length + allSubs.length}</span>
-                      </button>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="toggle-add-emp" class="inline-flex items-center gap-2 rounded-xl btn-glow-blue px-4 py-2.5 text-xs font-bold text-white cursor-pointer whitespace-nowrap shrink-0">
+                          <span>${state.addEmpOpen ? "إخفاء نموذج الإضافة" : "+ إضافة موظف"}</span>
+                        </button>
+                        <button type="button" data-action="open-del-drawer" class="inline-flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-950/30 px-4 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-600 hover:text-white cursor-pointer whitespace-nowrap shrink-0">
+                          <span>حذف الموظفين</span>
+                          <span class="tabular-nums rounded-md bg-black/30 px-1.5 py-0.5 text-[11px]">${emps.length + allSubs.length}</span>
+                        </button>
+                      </div>
                     </div>
+
+                    ${(state.addEmpOpen || emps.length === 0) ? `
+                      <div class="rounded-2xl border border-blue-400/25 glass-surface p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                          <h3 class="font-display text-sm font-bold text-slate-100">إضافة موظف جديد</h3>
+                          <div class="inline-grid grid-cols-2 rounded-xl border border-slate-700/60 bg-slate-950/60 p-1 gap-1">
+                            <button type="button" data-action="add-emp-tab" data-tab="primary" class="rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${state.addEmpTab !== "sub" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">موظف أساسي</button>
+                            <button type="button" data-action="add-emp-tab" data-tab="sub" class="rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${state.addEmpTab === "sub" ? "btn-glow-blue text-white" : "text-slate-400 hover:text-white"}">موظف فرعي</button>
+                          </div>
+                        </div>
+
+                        ${state.addEmpTab !== "sub" ? `
+                          <form id="add-primary-emp-form" class="space-y-3">
+                            <p class="text-xs text-slate-400 leading-relaxed">لا يمكن لأي شخص الدخول كموظف أساسي إلا إذا أنشأت له حساباً وكلمة مرور من هنا.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              <div class="space-y-1">
+                                <label class="block text-[11px] font-semibold text-slate-300">الاسم المعروض (اختياري)</label>
+                                <input id="add-emp-display" type="text" value="${esc(state.addEmpDisplayName || "")}" placeholder="مثال: أحمد" class="w-full min-h-[42px] rounded-xl app-input px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
+                              </div>
+                              <div class="space-y-1">
+                                <label class="block text-[11px] font-semibold text-slate-300">اسم المستخدم *</label>
+                                <input id="add-emp-user" type="text" dir="ltr" required autocomplete="off" value="${esc(state.addEmpUsername || "")}" placeholder="username" class="w-full min-h-[42px] rounded-xl app-input px-3.5 py-2 font-mono text-sm text-slate-100 placeholder:text-slate-500 text-left" />
+                              </div>
+                              <div class="space-y-1">
+                                <label class="block text-[11px] font-semibold text-slate-300">كلمة المرور *</label>
+                                <input id="add-emp-pass" type="text" dir="ltr" required autocomplete="new-password" value="${esc(state.addEmpPassword || "")}" placeholder="password" class="w-full min-h-[42px] rounded-xl app-input px-3.5 py-2 font-mono text-sm text-slate-100 placeholder:text-slate-500 text-left" />
+                              </div>
+                            </div>
+                            <div class="flex justify-end">
+                              <button type="submit" ${state.addEmpBusy ? "disabled" : ""} class="inline-flex items-center gap-2 rounded-xl btn-glow-blue px-5 py-2.5 text-xs font-bold text-white disabled:opacity-60 cursor-pointer">
+                                <span>${state.addEmpBusy ? "جارٍ الإنشاء..." : "+ إنشاء موظف أساسي"}</span>
+                              </button>
+                            </div>
+                          </form>
+                        ` : `
+                          <form id="add-sub-emp-form" class="space-y-3">
+                            <p class="text-xs text-slate-400 leading-relaxed">أضف موظفاً فرعياً تابعاً لموظف أساسي موجود مسبقاً. سيتم استخدام كود التفويض الحالي أو إنشاء كود تلقائياً.</p>
+                            ${emps.length === 0 ? `
+                              <div class="rounded-xl border border-amber-400/25 bg-amber-950/25 px-4 py-3 text-xs text-amber-200">أضف موظفاً أساسياً أولاً قبل إضافة موظف فرعي.</div>
+                            ` : `
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="space-y-1">
+                                  <label class="block text-[11px] font-semibold text-slate-300">الموظف الأساسي *</label>
+                                  <select id="add-sub-primary" class="w-full min-h-[42px] rounded-xl app-input px-3.5 py-2 text-sm text-slate-100 bg-slate-950/90">
+                                    ${emps.map(p => `<option value="${esc(p.id)}" ${(state.addSubPrimaryId || emps[0].id) === p.id ? "selected" : ""}>${esc(p.displayName)} (@${esc(p.username)})</option>`).join("")}
+                                  </select>
+                                </div>
+                                <div class="space-y-1">
+                                  <label class="block text-[11px] font-semibold text-slate-300">اسم الموظف الفرعي *</label>
+                                  <input id="add-sub-name" type="text" required value="${esc(state.addSubName || "")}" placeholder="مثال: محمد" class="w-full min-h-[42px] rounded-xl app-input px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
+                                </div>
+                              </div>
+                              <div class="flex justify-end">
+                                <button type="submit" ${state.addEmpBusy ? "disabled" : ""} class="inline-flex items-center gap-2 rounded-xl btn-glow-blue px-5 py-2.5 text-xs font-bold text-white disabled:opacity-60 cursor-pointer">
+                                  <span>${state.addEmpBusy ? "جارٍ الإضافة..." : "+ إضافة موظف فرعي"}</span>
+                                </button>
+                              </div>
+                            `}
+                          </form>
+                        `}
+
+                        ${state.addEmpFeedback ? `
+                          <div class="rounded-xl border px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 ${state.addEmpFeedback.type === "ok" ? "border-emerald-400/30 bg-emerald-950/35 text-emerald-200" : "border-red-400/30 bg-red-950/35 text-red-200"}">
+                            <span>${esc(state.addEmpFeedback.text)}</span>
+                            ${state.addEmpFeedback.code ? `
+                              <button type="button" data-action="copy-emp-cred" data-key="newsub:${esc(state.addEmpFeedback.code)}" data-text="${esc(state.addEmpFeedback.code)}" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-emerald-900/40 px-2.5 py-1 font-mono font-bold text-emerald-100 hover:bg-emerald-700/60 cursor-pointer" dir="ltr">${esc(state.addEmpFeedback.code)} ${state.credCopiedKey === "newsub:" + state.addEmpFeedback.code ? "✓ تم النسخ" : "نسخ"}</button>
+                            ` : ""}
+                          </div>
+                        ` : ""}
+                      </div>
+                    ` : ""}
 
                     <div class="space-y-3">
                       <div class="flex items-center justify-between">
-                        <h3 class="font-display text-sm font-bold text-slate-200">إضافة موظف فرعي (أكواد التفويض)</h3>
+                        <h3 class="font-display text-sm font-bold text-slate-200">الموظفون الأساسيون وأكواد التفويض</h3>
                         <span class="tabular-nums text-xs font-bold text-slate-400">${emps.length}</span>
                       </div>
                       ${emps.length === 0 ? `
                         <div class="rounded-2xl border border-slate-700/50 glass-surface p-8 text-center">
-                          <p class="text-sm font-medium text-slate-300">لا يوجد موظفون مسجلون حالياً (يسجّل الموظف الأساسي من الواجهة الرئيسية)</p>
+                          <p class="text-sm font-medium text-slate-300">لا يوجد موظفون مسجلون حالياً — استخدم نموذج «إضافة موظف» أعلاه لإنشاء أول موظف أساسي.</p>
                         </div>
                       ` : emps.map(e => `
                         <div class="rounded-2xl border border-slate-700/50 glass-surface p-5 space-y-4">
@@ -2855,6 +2940,20 @@
                 }
                 render();
               }
+            } else if (act === "toggle-add-emp") {
+              state.addEmpOpen = !state.addEmpOpen;
+              state.addEmpFeedback = null;
+              if (!state.addSubPrimaryId && state.adminEmployees && state.adminEmployees[0]) {
+                state.addSubPrimaryId = state.adminEmployees[0].id;
+              }
+              render();
+            } else if (act === "add-emp-tab") {
+              state.addEmpTab = el.getAttribute("data-tab") === "sub" ? "sub" : "primary";
+              state.addEmpFeedback = null;
+              if (!state.addSubPrimaryId && state.adminEmployees && state.adminEmployees[0]) {
+                state.addSubPrimaryId = state.adminEmployees[0].id;
+              }
+              render();
             } else if (act === "toggle-emp-creds") {
               const id = el.getAttribute("data-id") || "";
               if (id) {
@@ -3557,6 +3656,74 @@
           }
         });
 
+        document.getElementById("add-emp-display")?.addEventListener("input", (ev) => { state.addEmpDisplayName = ev.target.value; });
+        document.getElementById("add-emp-user")?.addEventListener("input", (ev) => { state.addEmpUsername = ev.target.value; });
+        document.getElementById("add-emp-pass")?.addEventListener("input", (ev) => { state.addEmpPassword = ev.target.value; });
+        document.getElementById("add-sub-primary")?.addEventListener("change", (ev) => { state.addSubPrimaryId = ev.target.value; });
+        document.getElementById("add-sub-name")?.addEventListener("input", (ev) => { state.addSubName = ev.target.value; });
+
+        document.getElementById("add-primary-emp-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const username = (document.getElementById("add-emp-user")?.value ?? state.addEmpUsername ?? "").trim();
+          const password = document.getElementById("add-emp-pass")?.value ?? state.addEmpPassword ?? "";
+          const displayName = (document.getElementById("add-emp-display")?.value ?? state.addEmpDisplayName ?? "").trim();
+          if (!username || !password) {
+            state.addEmpFeedback = { type: "err", text: "يرجى إدخال اسم المستخدم وكلمة المرور." };
+            render();
+            return;
+          }
+          state.addEmpBusy = true;
+          state.addEmpFeedback = null;
+          render();
+          try {
+            await callEdge("admin_create_employee", { username, password, displayName });
+            state.addEmpUsername = "";
+            state.addEmpPassword = "";
+            state.addEmpDisplayName = "";
+            state.addEmpFeedback = { type: "ok", text: "تم إنشاء حساب الموظف الأساسي (" + (displayName || username) + ") بنجاح." };
+            state.addEmpBusy = false;
+            await refreshActiveRoleData(true);
+          } catch (err) {
+            state.addEmpBusy = false;
+            state.addEmpFeedback = { type: "err", text: err && err.message ? err.message : "تعذر إضافة الموظف الأساسي." };
+            render();
+          }
+        });
+
+        document.getElementById("add-sub-emp-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const primaryEmployeeId = (document.getElementById("add-sub-primary")?.value ?? state.addSubPrimaryId ?? (state.adminEmployees[0] ? state.adminEmployees[0].id : "")).trim();
+          const displayName = (document.getElementById("add-sub-name")?.value ?? state.addSubName ?? "").trim();
+          if (!primaryEmployeeId) {
+            state.addEmpFeedback = { type: "err", text: "يرجى اختيار الموظف الأساسي أولاً." };
+            render();
+            return;
+          }
+          if (displayName.length < 2) {
+            state.addEmpFeedback = { type: "err", text: "يرجى إدخال اسم الموظف الفرعي (حرفان على الأقل)." };
+            render();
+            return;
+          }
+          state.addEmpBusy = true;
+          state.addEmpFeedback = null;
+          render();
+          try {
+            const res = await callEdge("admin_create_sub_employee", { primaryEmployeeId, displayName });
+            state.addSubName = "";
+            state.addEmpFeedback = {
+              type: "ok",
+              text: "تمت إضافة الموظف الفرعي (" + (res.displayName || displayName) + ") بنجاح.",
+              code: res.delegationCode || "",
+            };
+            state.addEmpBusy = false;
+            await refreshActiveRoleData(true);
+          } catch (err) {
+            state.addEmpBusy = false;
+            state.addEmpFeedback = { type: "err", text: err && err.message ? err.message : "تعذر إضافة الموظف الفرعي." };
+            render();
+          }
+        });
+
         document.getElementById("login-form")?.addEventListener("submit", async (e) => {
           e.preventDefault();
           const username = (document.getElementById("login-username")?.value ?? state.loginUsername).trim();
@@ -3655,7 +3822,7 @@
 
         document.getElementById("upload-accounts-form")?.addEventListener("submit", async (e) => {
           e.preventDefault();
-          if (state.uploadSubmitting) return;
+          if (state.uploadSubmitting || window.__uploadSubmitLock) return;
           const ta = document.getElementById("upload-textarea");
           const rawText = ta ? ta.value : state.uploadText;
           state.uploadText = rawText;
@@ -3665,20 +3832,37 @@
             render();
             return;
           }
+          window.__uploadSubmitLock = true;
           state.uploadSubmitting = true;
           state.uploadFeedback = null;
           render();
           try {
             const action = state.session.user.role === "primary" ? "primary_submit" : "sub_submit";
             const res = await callEdge(action, { text: rawText });
+            const inserted = res && typeof res.insertedCount === "number" && Number.isFinite(res.insertedCount)
+              ? res.insertedCount
+              : 0;
+            if (inserted <= 0) {
+              window.__uploadSubmitLock = false;
+              state.uploadSubmitting = false;
+              state.uploadFeedback = { ok: false, text: "لم يتم تأكيد حفظ الحسابات من الخادم — لم تُمسح القائمة، يرجى التحقق وإعادة المحاولة." };
+              render();
+              return;
+            }
             state.uploadText = "";
-            state.uploadSubmitting = false;
-            state.uploadFeedback = { ok: true, text: `تم إرسال ${res.insertedCount} حساباً بنجاح.` };
+            state.uploadFeedback = { ok: true, text: `تم إرسال ${inserted} حساباً بنجاح.` };
             await refreshActiveRoleData();
           } catch (err) {
+            window.__uploadSubmitLock = false;
             state.uploadSubmitting = false;
             state.uploadFeedback = { ok: false, text: err.message };
             render();
+          } finally {
+            window.__uploadSubmitLock = false;
+            if (state.uploadSubmitting) {
+              state.uploadSubmitting = false;
+              render();
+            }
           }
         });
 
