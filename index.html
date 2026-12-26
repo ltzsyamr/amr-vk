@@ -442,6 +442,13 @@
         addSubName: "",
         addEmpBusy: false,
         addEmpFeedback: null,
+        reserveStatus: { active: false, target: 0, count: 0, lines: [] },
+        reserveModalOpen: false,
+        reserveTargetInput: "",
+        reserveBusy: false,
+        reserveCopied: false,
+        reserveConfirmRestore: false,
+        reserveNotice: null,
         loading: false,
         actionBusy: false,
         copyBusy: false,
@@ -667,6 +674,10 @@
           "admin_deduct_confirm",
           "admin_restore_preview",
           "admin_restore_confirm",
+          "admin_reserve_get",
+          "admin_reserve_start",
+          "admin_reserve_save",
+          "admin_reserve_restore",
           "primary_submit",
           "sub_submit",
           "primary_dashboard",
@@ -687,6 +698,8 @@
             state.adminArchive = [];
             state.batches = [];
             state.errorMarketModal = null;
+            state.reserveModalOpen = false;
+            state.reserveStatus = { active: false, target: 0, count: 0, lines: [] };
             state.messagesList = [];
             state.pendingPrimaryName = false;
             err.message = "تم تحديث نظام الحماية — يرجى تسجيل الدخول مرة أخرى.";
@@ -857,6 +870,7 @@
           marketLoaded: state.marketLoaded,
           marketEdgeMissing: state.marketEdgeMissing,
           marketNeedsUnlock: state.marketNeedsUnlock,
+          reserveStatus: state.reserveStatus,
           error: state.error,
         });
       }
@@ -871,16 +885,25 @@
         }
         try {
           if (role === "admin") {
-            const [empRes, archRes, statsRes] = await Promise.all([
+            const [empRes, archRes, statsRes, _mkt, rsvRes] = await Promise.all([
               callEdge("admin_employees"),
               callEdge("admin_archive"),
               callEdge("get_stats").catch(() => ({ batches: [] })),
               loadMarketStatus(true).catch(() => {}),
+              callEdge("admin_reserve_get").catch(() => null),
             ]);
             state.adminEmployees = empRes.employees || [];
             state.adminBannedCount = typeof empRes.bannedCount === "number" ? empRes.bannedCount : 0;
             state.adminArchive = archRes.folders || [];
             state.batches = statsRes.batches || [];
+            if (rsvRes && typeof rsvRes.count === "number") {
+              state.reserveStatus = {
+                active: Boolean(rsvRes.active),
+                target: Number(rsvRes.target) || 0,
+                count: Number(rsvRes.count) || 0,
+                lines: Array.isArray(rsvRes.lines) ? rsvRes.lines : [],
+              };
+            }
             state.error = null;
           } else if (role === "primary") {
             const [priRes, statsRes, msgRes] = await Promise.all([
@@ -1690,22 +1713,36 @@
                 ${renderStaticBannedCard(bannedCount)}
               </div>
 
-              ${(totalNew > 0 || emps.length > 0) ? `
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  ${totalNew > 0 ? (() => {
-                    const firstNew = emps.find(item => (item.newCount || 0) > 0);
-                    return `
-                    <button type="button" data-action="open-new" data-id="${esc(firstNew ? firstNew.id : "")}" data-name="${esc(firstNew ? firstNew.displayName : "")}" class="inline-flex items-center gap-2.5 rounded-2xl btn-dual-alert px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white cursor-pointer whitespace-nowrap shrink-0">
-                      <span class="text-white">حسابات جديدة بانتظار المراجعة</span>
-                      <span class="rounded-lg bg-white/25 px-2.5 py-0.5 font-display tabular-nums text-sm sm:text-base font-black text-white">${totalNew}</span>
-                    </button>
-                  `;
-                  })() : `<div></div>`}
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                ${totalNew > 0 ? (() => {
+                  const firstNew = emps.find(item => (item.newCount || 0) > 0);
+                  return `
+                  <button type="button" data-action="open-new" data-id="${esc(firstNew ? firstNew.id : "")}" data-name="${esc(firstNew ? firstNew.displayName : "")}" class="inline-flex items-center gap-2.5 rounded-2xl btn-dual-alert px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white cursor-pointer whitespace-nowrap shrink-0">
+                    <span class="text-white">حسابات جديدة بانتظار المراجعة</span>
+                    <span class="rounded-lg bg-white/25 px-2.5 py-0.5 font-display tabular-nums text-sm sm:text-base font-black text-white">${totalNew}</span>
+                  </button>
+                `;
+                })() : `<div></div>`}
+                <div class="flex flex-wrap items-center gap-2">
+                  ${(() => {
+                    const rsv = state.reserveStatus || { active: false, target: 0, count: 0 };
+                    const btnCls = rsv.active
+                      ? "border-sky-400/55 bg-sky-950/45 text-sky-100 hover:bg-sky-900/60 shadow-[0_0_16px_rgba(56,189,248,0.2)]"
+                      : rsv.count > 0
+                      ? "border-emerald-400/50 bg-emerald-950/40 text-emerald-100 hover:bg-emerald-900/55"
+                      : "border-slate-600/60 bg-slate-900/60 text-slate-200 hover:border-slate-400/60 hover:text-white";
+                    const badge = rsv.active
+                      ? `<span class="rounded-md bg-sky-400/20 px-1.5 py-0.5 font-display tabular-nums text-[11px] font-black text-sky-200">${rsv.count} / ${rsv.target}</span>`
+                      : rsv.count > 0
+                      ? `<span class="rounded-md bg-emerald-400/20 px-1.5 py-0.5 font-display tabular-nums text-[11px] font-black text-emerald-200">${rsv.count}</span>`
+                      : "";
+                    return `<button type="button" data-action="open-reserve" class="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${btnCls}"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>الحجز الخارجي</span>${badge}</button>`;
+                  })()}
                   ${emps.length > 0 ? `
                     <button type="button" data-action="open-reset-all" class="inline-flex items-center gap-2 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500 hover:text-slate-950 cursor-pointer whitespace-nowrap shrink-0">تصفير الكل</button>
                   ` : ""}
                 </div>
-              ` : ""}
+              </div>
 
               ${emps.length === 0 ? `
                 <div class="rounded-2xl border border-slate-400/18 glass-surface p-10 text-center text-sm text-slate-300 font-medium">لا توجد حسابات مسجلة حالياً</div>
@@ -2584,6 +2621,85 @@
             `;
           })() : ""}
 
+          ${state.reserveModalOpen ? (() => {
+            const rsv = state.reserveStatus || { active: false, target: 0, count: 0, lines: [] };
+            const lines = Array.isArray(rsv.lines) ? rsv.lines : [];
+            const pct = rsv.target > 0 ? Math.min(100, Math.round((rsv.count / rsv.target) * 100)) : 0;
+            const isIdleEmpty = !rsv.active && rsv.count === 0;
+            const isComplete = !rsv.active && rsv.count > 0 && rsv.target > 0 && rsv.count >= rsv.target;
+            const busy = Boolean(state.reserveBusy);
+            return `
+            <div class="fixed inset-0 z-50 bg-[#02050D]/86 flex items-center justify-center p-3 sm:p-4">
+              <div class="anim-glass w-full max-w-xl max-h-[90dvh] flex flex-col rounded-2xl border border-slate-700/60 glass-surface p-4 sm:p-6 shadow-2xl space-y-3.5">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <svg class="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                    <h3 class="font-display text-base sm:text-lg font-bold text-white truncate">الحجز الخارجي</h3>
+                    ${isComplete ? `<span class="rounded-lg bg-emerald-500/20 border border-emerald-400/35 px-2 py-0.5 text-[11px] font-bold text-emerald-200 shrink-0">مكتمل</span>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-action="reserve-refresh" ${busy ? "disabled" : ""} class="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer disabled:opacity-50" aria-label="تحديث" title="تحديث">
+                      <svg class="w-4 h-4 ${busy ? "animate-spin" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    </button>
+                    <button type="button" data-action="close-reserve" class="rounded-xl px-2.5 py-1 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer" aria-label="إغلاق">×</button>
+                  </div>
+                </div>
+
+                ${isIdleEmpty ? `
+                  <div class="flex items-center gap-2.5 pt-1">
+                    <input id="reserve-target-input" type="number" min="1" max="5000" inputmode="numeric" placeholder="العدد" value="${esc(state.reserveTargetInput)}" ${busy ? "disabled" : ""} class="flex-1 rounded-xl border border-slate-700/80 bg-[#050914] px-3.5 py-2.5 text-sm font-bold text-white tabular-nums placeholder:text-slate-500 focus:border-sky-400 focus:outline-none disabled:opacity-50" />
+                    <button type="button" data-action="reserve-start" ${busy ? "disabled" : ""} class="inline-flex items-center justify-center rounded-xl btn-shimmer btn-glow-blue px-6 py-2.5 text-xs sm:text-sm font-bold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap">${busy ? "جارٍ التنفيذ..." : "بدء"}</button>
+                  </div>
+                ` : ""}
+
+                ${rsv.active ? `
+                  <div class="rounded-xl border border-sky-400/30 bg-[#050914] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="font-display tabular-nums text-lg font-extrabold text-sky-200">${rsv.count} / ${rsv.target}</span>
+                      <button type="button" data-action="reserve-stop" ${busy ? "disabled" : ""} class="rounded-xl border border-amber-500/45 bg-amber-950/40 px-4 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500 hover:text-slate-950 cursor-pointer disabled:opacity-50 whitespace-nowrap">إيقاف</button>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                ` : ""}
+
+                ${rsv.count > 0 ? `
+                  <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-[#050914] px-3 py-2 text-xs">
+                    <span class="tabular-nums text-slate-300 font-semibold">الإجمالي: ${rsv.count}</span>
+                  </div>
+                  <div class="max-h-[44vh] overflow-y-auto rounded-xl border border-slate-800 bg-[#050914] divide-y divide-slate-800/70">
+                    ${lines.map((it) => `
+                      <div class="flex items-center gap-3 px-3 py-2.5 hover:bg-slate-900/55 transition-colors">
+                        <span dir="ltr" class="font-mono text-xs sm:text-sm text-slate-100 select-all whitespace-nowrap overflow-x-auto flex-1 text-left">${esc(it.rawLine)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+
+                ${state.reserveNotice ? `<p class="text-xs font-medium ${state.reserveNotice.type === "ok" ? "text-emerald-300" : "text-red-300"}">${esc(state.reserveNotice.text)}</p>` : ""}
+
+                ${rsv.count > 0 ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    ${state.reserveConfirmRestore ? `
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-action="reserve-restore-confirm" ${busy ? "disabled" : ""} class="rounded-xl btn-shimmer btn-glow-red px-4 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap">${busy ? "جارٍ التنفيذ..." : "تأكيد الاستعادة"}</button>
+                        <button type="button" data-action="reserve-restore-cancel" ${busy ? "disabled" : ""} class="rounded-xl btn-glass-ghost px-3.5 py-2.5 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer disabled:opacity-50 whitespace-nowrap">إلغاء</button>
+                      </div>
+                    ` : `
+                      <button type="button" data-action="reserve-restore-ask" ${busy ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500 hover:text-slate-950 cursor-pointer disabled:opacity-50 whitespace-nowrap">استعادة</button>
+                    `}
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-action="reserve-copy" ${busy ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl btn-glass-ghost px-4 py-2.5 text-xs font-semibold text-sky-200 hover:text-white cursor-pointer disabled:opacity-50 whitespace-nowrap">${state.reserveCopied ? "تم النسخ" : "نسخ"}</button>
+                      <button type="button" data-action="reserve-save" ${busy ? "disabled" : ""} class="inline-flex items-center gap-1.5 rounded-xl btn-shimmer btn-glow-blue px-5 py-2.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap">${busy ? "جارٍ الحفظ..." : "حفظ"}</button>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+            `;
+          })() : ""}
+
           ${state.archiveModal ? `
             <div class="fixed inset-0 z-50 bg-[#02050D]/86 flex items-center justify-center p-3 sm:p-4">
               <div class="anim-glass w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-700/60 glass-surface p-4 sm:p-6 shadow-2xl space-y-4">
@@ -3417,6 +3533,177 @@
                 state.error = err.message;
                 await refreshActiveRoleData(true);
               }
+            } else if (act === "open-reserve") {
+              state.reserveModalOpen = true;
+              state.reserveNotice = null;
+              state.reserveCopied = false;
+              state.reserveConfirmRestore = false;
+              render();
+              try {
+                const fresh = await callEdge("admin_reserve_get");
+                if (fresh && typeof fresh.count === "number") {
+                  state.reserveStatus = {
+                    active: Boolean(fresh.active),
+                    target: Number(fresh.target) || 0,
+                    count: Number(fresh.count) || 0,
+                    lines: Array.isArray(fresh.lines) ? fresh.lines : [],
+                  };
+                  render();
+                }
+              } catch {
+                // Keep cached status if refresh fails momentarily
+              }
+            } else if (act === "reserve-refresh") {
+              state.reserveBusy = true;
+              render();
+              try {
+                const fresh = await callEdge("admin_reserve_get");
+                if (fresh && typeof fresh.count === "number") {
+                  state.reserveStatus = {
+                    active: Boolean(fresh.active),
+                    target: Number(fresh.target) || 0,
+                    count: Number(fresh.count) || 0,
+                    lines: Array.isArray(fresh.lines) ? fresh.lines : [],
+                  };
+                }
+                await refreshActiveRoleData(true);
+              } catch {
+                state.reserveNotice = { type: "err", text: "تعذر التحديث" };
+              } finally {
+                state.reserveBusy = false;
+                render();
+              }
+            } else if (act === "close-reserve") {
+              state.reserveModalOpen = false;
+              state.reserveConfirmRestore = false;
+              render();
+            } else if (act === "reserve-start") {
+              const rawVal = document.getElementById("reserve-target-input")?.value ?? state.reserveTargetInput;
+              const num = Math.floor(Number(toWesternDigits(String(rawVal || "")).trim()));
+              if (!Number.isFinite(num) || num < 1 || num > 5000) {
+                state.reserveNotice = { type: "err", text: "أدخل عدداً صحيحاً بين 1 و 5000" };
+                render();
+                return;
+              }
+              state.reserveBusy = true;
+              state.reserveNotice = null;
+              state.reserveCopied = false;
+              state.reserveConfirmRestore = false;
+              render();
+              try {
+                const res = await callEdge("admin_reserve_start", { target: num });
+                state.reserveStatus = {
+                  active: Boolean(res.active),
+                  target: Number(res.target) || 0,
+                  count: Number(res.count) || 0,
+                  lines: Array.isArray(res.lines) ? res.lines : [],
+                };
+                state.reserveTargetInput = "";
+                if (!res.active && res.count > 0) {
+                  state.reserveNotice = { type: "ok", text: `مكتمل (${res.count})` };
+                } else if ((res.pulledCount || 0) > 0) {
+                  state.reserveNotice = { type: "ok", text: `تم سحب ${res.pulledCount} حساب` };
+                }
+                state.reserveBusy = false;
+                render();
+                await refreshActiveRoleData(true);
+              } catch (err) {
+                state.reserveBusy = false;
+                state.reserveNotice = { type: "err", text: err?.message || "تعذر البدء" };
+                render();
+              }
+            } else if (act === "reserve-stop") {
+              state.reserveBusy = true;
+              state.reserveNotice = null;
+              render();
+              try {
+                const res = await callEdge("admin_reserve_stop");
+                state.reserveStatus = {
+                  active: Boolean(res.active),
+                  target: Number(res.target) || 0,
+                  count: Number(res.count) || 0,
+                  lines: Array.isArray(res.lines) ? res.lines : [],
+                };
+                state.reserveNotice = { type: "ok", text: "تم الإيقاف" };
+                state.reserveBusy = false;
+                render();
+                await refreshActiveRoleData(true);
+              } catch (err) {
+                state.reserveBusy = false;
+                state.reserveNotice = { type: "err", text: err?.message || "تعذر الإيقاف" };
+                render();
+              }
+            } else if (act === "reserve-copy") {
+              const allLines = ((state.reserveStatus && state.reserveStatus.lines) || []).map((l) => l.rawLine).filter(Boolean);
+              if (allLines.length === 0) return;
+              const ok = await copyText(allLines.join("\n"));
+              if (ok) {
+                state.reserveCopied = true;
+                state.reserveNotice = { type: "ok", text: "تم النسخ" };
+                render();
+                setTimeout(() => {
+                  state.reserveCopied = false;
+                  if (state.reserveModalOpen) render();
+                }, 1800);
+              } else {
+                state.reserveNotice = { type: "err", text: "تعذر النسخ" };
+                render();
+              }
+            } else if (act === "reserve-save") {
+              state.reserveBusy = true;
+              state.reserveNotice = null;
+              state.reserveConfirmRestore = false;
+              render();
+              try {
+                const res = await callEdge("admin_reserve_save");
+                state.reserveStatus = {
+                  active: false,
+                  target: 0,
+                  count: Number(res.count) || 0,
+                  lines: Array.isArray(res.lines) ? res.lines : [],
+                };
+                state.reserveTargetInput = "";
+                state.reserveCopied = false;
+                state.reserveNotice = { type: "ok", text: `تم الحفظ (${res.savedCount ?? 0})` };
+                state.reserveBusy = false;
+                render();
+                await refreshActiveRoleData(true);
+              } catch (err) {
+                state.reserveBusy = false;
+                state.reserveNotice = { type: "err", text: err?.message || "تعذر الحفظ" };
+                render();
+              }
+            } else if (act === "reserve-restore-ask") {
+              state.reserveConfirmRestore = true;
+              state.reserveNotice = null;
+              render();
+            } else if (act === "reserve-restore-cancel") {
+              state.reserveConfirmRestore = false;
+              render();
+            } else if (act === "reserve-restore-confirm") {
+              state.reserveBusy = true;
+              state.reserveNotice = null;
+              render();
+              try {
+                const res = await callEdge("admin_reserve_restore");
+                state.reserveStatus = {
+                  active: false,
+                  target: 0,
+                  count: Number(res.count) || 0,
+                  lines: Array.isArray(res.lines) ? res.lines : [],
+                };
+                state.reserveTargetInput = "";
+                state.reserveCopied = false;
+                state.reserveConfirmRestore = false;
+                state.reserveNotice = { type: "ok", text: `تمت الاستعادة (${res.restoredCount ?? 0})` };
+                state.reserveBusy = false;
+                render();
+                await refreshActiveRoleData(true);
+              } catch (err) {
+                state.reserveBusy = false;
+                state.reserveNotice = { type: "err", text: err?.message || "تعذرت الاستعادة" };
+                render();
+              }
             } else if (act === "open-reset-all") {
               state.resetModal = { scope: "all" };
               render();
@@ -3634,6 +3921,19 @@
             state.pwdEditInputs[inp.getAttribute("data-pwd-id")] = inp.value;
           });
         });
+
+        const reserveTargetInp = document.getElementById("reserve-target-input");
+        if (reserveTargetInp) {
+          reserveTargetInp.addEventListener("input", () => {
+            state.reserveTargetInput = reserveTargetInp.value;
+          });
+          reserveTargetInp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              document.querySelector('[data-action="reserve-start"]')?.click();
+            }
+          });
+        }
 
         const loginUserEl = document.getElementById("login-username");
         const loginPassEl = document.getElementById("login-password");
@@ -4227,6 +4527,7 @@
         if (state.activeMarketModalOpen) { state.activeMarketModalOpen = false; changed = true; }
         if (state.errorMarketModal) { state.errorMarketModal = null; changed = true; }
         if (state.newAccModal) { state.newAccModal = null; changed = true; }
+        if (state.reserveModalOpen) { state.reserveModalOpen = false; state.reserveConfirmRestore = false; changed = true; }
         if (state.archiveModal) { state.archiveModal = null; changed = true; }
         if (state.adjustModal) { state.adjustModal = null; changed = true; }
         if (state.resetModal) { state.resetModal = null; changed = true; }
@@ -4294,6 +4595,35 @@
           triggerMarketAutoTick();
         }
       }, 600_000);
+
+      setInterval(async () => {
+        if (
+          document.visibilityState !== "visible" ||
+          !state.session ||
+          state.session.user.role !== "admin" ||
+          !state.reserveModalOpen ||
+          !state.reserveStatus ||
+          !state.reserveStatus.active ||
+          state.reserveBusy
+        ) {
+          return;
+        }
+        try {
+          const fresh = await callEdge("admin_reserve_get");
+          if (fresh && typeof fresh.count === "number" && state.reserveModalOpen) {
+            state.reserveStatus = {
+              active: Boolean(fresh.active),
+              target: Number(fresh.target) || 0,
+              count: Number(fresh.count) || 0,
+              lines: Array.isArray(fresh.lines) ? fresh.lines : [],
+            };
+            render();
+            if (!fresh.active) {
+              await refreshActiveRoleData(true);
+            }
+          }
+        } catch {}
+      }, 12_000);
 
       if (state.session && !state.session.needsName) {
         setTimeout(() => { triggerMarketAutoTick(); }, 4000);
